@@ -49,7 +49,7 @@ Run by `scripts/stack-gates.sh`, one engine per stack. See [`stacks/README.md`](
 | S1 | A clean, locked install works; lockfiles are committed | Stack | `deps` gate (all engines) | Enforced |
 | S2 | Tests pass | Stack | `test` gate | Enforced |
 | S3 | The production build succeeds | Stack | `build` gate | Enforced |
-| S4 | A gate that did not run is never a pass: required gates fail on SKIP and NOT RUN | Stack | `STACK_REQUIRE` policy in `stack-gates.sh` | Enforced |
+| S4 | Required gates fail on SKIP, NOT RUN and WARN; N/A remains non-applicable | Stack | `STACK_REQUIRE` policy in `stack-gates.sh` | Enforced |
 | S5 | Formatting, lint and type checks pass | Stack | `format`, `lint`, `types` gates | Enforced in profile `strict`; otherwise listed in `STACK_REQUIRE` |
 | S6 | No known-vulnerable runtime dependency | Stack | `audit` gate (npm, pnpm, yarn, composer, dotnet; cargo-audit, pip-audit, govulncheck, bundler-audit and OWASP when installed) | Enforced in `strict`; NOT RUN when the tool is missing |
 | S7 | Client bundle contains no private backend host | Stack (Next.js, web) | `bundle-scan` gate | Enforced when `API_BASE_URL` is set |

@@ -136,7 +136,26 @@ echo "== policy of the runner"
 if need npm "runner policy"; then
   dir="$(fixture_copy node/good)"
   run_stack "$dir" STACK_REQUIRE=deps,lint,types,test
-  if [[ "$RC" == 1 ]] && grep -q "types" <<<"$OUT" && grep -q "Required gates that did not run" <<<"$OUT"; then ok "required gate that was skipped fails the run"; else bad "required-gate policy"; fi
+  if [[ "$RC" == 1 ]] && grep -q "types" <<<"$OUT" && grep -q "Required gates that did not PASS" <<<"$OUT"; then ok "required gate that was skipped fails the run"; else bad "required-gate policy"; fi
+  library="$(fixture_copy node/good)"
+  cat >"$library/package.json" <<'JSON'
+{"name":"fixture-library","version":"1.0.0","main":"index.js"}
+JSON
+  printf 'module.exports = {}\n' >"$library/index.js"
+  rm -f "$library"/package-lock.json "$library"/npm-shrinkwrap.json "$library"/pnpm-lock.yaml "$library"/yarn.lock "$library"/bun.lockb "$library"/bun.lock
+  run_stack "$library" STACK_ONLY=lockfile
+  if [[ "$RC" == 1 ]] && grep -qE "lockfile +WARN" <<<"$OUT" && grep -q "Required gates that did not PASS" <<<"$OUT"; then
+    ok "required WARN gate fails the run"
+  else
+    bad "required WARN gate was accepted"; printf '%s\n' "$OUT" | tail -n 10 >&2
+  fi
+  run_stack "$library" STACK_ONLY=deps STACK_CMD_DEPS=true
+  if [[ "$RC" == 0 ]] && grep -qE "lockfile +WARN" <<<"$OUT"; then
+    ok "optional WARN gate does not fail the run"
+  else
+    bad "optional WARN gate changed the exit status"; printf '%s\n' "$OUT" | tail -n 10 >&2
+  fi
+  rm -rf "$library"
   run_stack "$dir" STACK_STRICT=1
   if [[ "$RC" == 1 ]]; then ok "strict mode requires format, lint, types, audit"; else bad "strict mode did not fail"; fi
   run_stack "$dir" STACK_CMD_LINT=false

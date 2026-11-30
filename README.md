@@ -63,7 +63,7 @@ response, application-specific security testing or protected-branch policy.
   utilities use Python. Run them locally or on a compatible CI runner with those prerequisites.
 - **Stack adapters** for Node, React, Vue, Angular, Next.js, React Native, .NET, Laravel, Flutter,
   Python, Java, Go, Rust, Ruby, Swift, C/C++, Terraform and Docker. Available gates vary by stack,
-  project scripts, installed tools and profile; `SKIP`, `NOT RUN` and `N/A` are distinct outcomes.
+  project scripts, installed tools and profile; `SKIP`, `NOT RUN`, `WARN` and `N/A` are distinct outcomes.
 - **Local results**: `local-proof.sh` runs the configured checks and prints a block for a committed
   change. It reports when a gate did not run; `--allow-missing` or `--no-stack` is not a passing proof.
   Hosted CI and branch protection remain optional choices for the adopting team.
@@ -280,7 +280,7 @@ More in [`docs/project-types.md`](docs/project-types.md).
 
 - **Small core, optional adapters.** The universal rules fit on a page. Stacks and the domain module are separate files you load only if you need them.
 - **Scripts, not a service.** No always-on product service or account is required. The gate runners are mainly Bash and Node; some maintenance and release utilities use Python. Commands may download pinned tools, contact package registries or audit services, or make other network requests through your project's own commands. Hosted CI processes your source and logs under its provider's terms. Downloaded tools are checksum-verified.
-- **"Nothing ran" is never green.** Gates are PASS, FAIL, SKIP, NOT RUN or N/A. The ones you require fail when they did not actually run.
+- **"Nothing ran" is never green.** Gates are PASS, FAIL, SKIP, NOT RUN, WARN or N/A. Required SKIP, NOT RUN or WARN results do not satisfy `STACK_REQUIRE`; N/A remains non-applicable.
 - **Honest status.** Every rule is marked Enforced, Review, Ops or **Planned** ([rules index](skills/engineering-rules/references/rules-index.md)).
 - **Works without paid CI.** If hosted CI is off, run the same scripts locally and paste the proof; there is a four-level fallback plan ([continuity](skills/engineering-rules/references/continuity.md)).
 - **Humans merge.** Assistants never do.
@@ -366,7 +366,7 @@ More questions: [`docs/faq.md`](docs/faq.md).
 - More engines (Kotlin Multiplatform, Elixir, Scala, Deno, Bazel) are welcome: see [CONTRIBUTING](CONTRIBUTING.md#add-a-stack).
 - Architecture tests, migration linting, container build proofs and time-zone matrices are **Planned**: the guide describes them but they depend on your code and database, so they are not turnkey gates.
 - Flutter and Java gates are verified at the command level here, and the repository CI has jobs that run them with real toolchains. Those jobs are marked experimental until they stay green on GitHub.
-- If an optional tool is missing (for example `rustfmt` or `clippy`), that gate is reported as NOT RUN, not as a failure. Required gates that did not run still fail the build.
+- If an optional tool is missing (for example `rustfmt` or `clippy`), that gate is reported as NOT RUN, not as a failure. Required SKIP, NOT RUN or WARN results still prevent a pass; N/A remains reserved for checks that do not apply.
 - The scripts are bash and Node; native Windows shells are not supported. On Windows use WSL or Git Bash.
 
 ## Contributing

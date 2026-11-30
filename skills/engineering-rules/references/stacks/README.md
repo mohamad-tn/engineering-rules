@@ -33,11 +33,11 @@ one repository each get their own run.
 | SKIP | nothing to run (no script, no config) |
 | NOT RUN | applies, but a tool or network service is unavailable or rate-limited |
 | N/A | does not apply to this stack (PHP has no build step) |
-| WARN | advice only |
+| WARN | advisory by default; fails if explicitly required |
 
 **Required gates.** `STACK_REQUIRE` (default `deps,test,build`) lists the gates that must
-PASS. For those, SKIP and NOT RUN count as a failure: "nothing ran" never looks green. A
-project with no tests fails `test` until it has some. Profiles change the list:
+PASS. For those, SKIP, NOT RUN and WARN count as a failure; N/A remains non-applicable. "Nothing
+ran" never looks green. A project with no tests fails `test` until it has some. Profiles change the list:
 `lite` requires `deps,test`; `strict` adds `format,lint,types,audit`.
 
 For network-dependent gates, recognized HTTP 429 and rate-limit responses are recorded as

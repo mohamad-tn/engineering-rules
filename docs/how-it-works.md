@@ -27,10 +27,10 @@ runner with its prerequisites. No product backend is required, but commands may 
 contact package registries or audit services, or make network requests through your project's own commands;
 hosted CI handles source and logs under its provider's terms.
 
-**One result vocabulary.** Every stack gate ends as PASS, FAIL, SKIP, NOT RUN or N/A.
-The runner turns SKIP and NOT RUN into a failure for the gates you require (`STACK_REQUIRE`),
-so a missing tool or a missing test suite cannot masquerade as success. N/A is reserved for things
-that do not exist in a stack (PHP has no build step).
+**One result vocabulary.** Every stack gate ends as PASS, FAIL, SKIP, NOT RUN, WARN or N/A.
+For gates in `STACK_REQUIRE`, SKIP, NOT RUN and WARN fail the run; N/A remains reserved for
+things that do not exist in a stack (PHP has no build step). A missing tool, missing test suite,
+or advisory result cannot masquerade as a passing required gate.
 
 **Auto-detection, explicit override.** Stacks are found from marker files (`package.json`, `go.mod`,
 `Cargo.toml`, `*.csproj`, `composer.json`, `pubspec.yaml`, `pyproject.toml`, `pom.xml`, `Gemfile`...).
