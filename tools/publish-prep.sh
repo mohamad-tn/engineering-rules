@@ -74,24 +74,39 @@ for directory, dirs, files in os.walk(root, topdown=True, followlinks=False):
         for token, value in replacements.items():
             updated = updated.replace(token, value)
         if updated != original:
-            changes.append((path, updated))
+            changes.append((path, original, updated))
 
 metadata = root / "tools/publish.json"
 metadata_bytes = (json.dumps({"owner": owner, "repo": repo, "author": author}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
 metadata_changed = not metadata.is_file() or metadata.read_bytes() != metadata_bytes
 if dry == "1":
-    for path, _ in changes:
+    for path, _, _ in changes:
         print(f"would update {path.relative_to(root)}")
     if metadata_changed:
         print("would update tools/publish.json")
     print(f"dry-run complete: {len(changes)} placeholder file(s), metadata={'changed' if metadata_changed else 'current'}")
     raise SystemExit(0)
 
+# Keep preimages so a failure during the replacement phase can restore files
+# already replaced. Each replacement remains atomic within its destination dir.
+preimages = {
+    path: (original, stat.S_IMODE(path.stat(follow_symlinks=False).st_mode))
+    for path, original, _ in changes
+}
+if metadata.is_file():
+    preimages[metadata] = (
+        metadata.read_bytes(),
+        stat.S_IMODE(metadata.stat(follow_symlinks=False).st_mode),
+    )
+else:
+    preimages[metadata] = None
+
 # Prepare all replacement files before the first rename so an encoding or disk
 # error during preparation cannot leave only part of the repository rewritten.
 staged = []
+applied = []
 try:
-    for path, content in changes:
+    for path, _, content in changes:
         mode = stat.S_IMODE(path.stat(follow_symlinks=False).st_mode)
         fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
         temporary = Path(tmp_name)
@@ -112,15 +127,46 @@ try:
     os.chmod(tmp_name, 0o644)
     for temporary, destination in staged:
         os.replace(temporary, destination)
+        applied.append(destination)
 except OSError as error:
+    rollback_errors = []
+    for destination in reversed(applied):
+        original = preimages[destination]
+        if original is None:
+            try:
+                destination.unlink(missing_ok=True)
+            except OSError as rollback_error:
+                rollback_errors.append(f"{destination.relative_to(root)}: {rollback_error}")
+            continue
+        original_bytes, original_mode = original
+        restore_name = None
+        try:
+            fd, restore_name = tempfile.mkstemp(prefix=f".{destination.name}.restore.", dir=destination.parent)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(original_bytes)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.chmod(restore_name, original_mode)
+            os.replace(restore_name, destination)
+        except OSError as rollback_error:
+            rollback_errors.append(f"{destination.relative_to(root)}: {rollback_error}")
+        finally:
+            if restore_name:
+                try:
+                    Path(restore_name).unlink(missing_ok=True)
+                except OSError:
+                    pass
     for temporary, _ in staged:
         try:
             temporary.unlink(missing_ok=True)
         except OSError:
             pass
-    raise SystemExit(f"could not update publish files: {error}") from error
+    if rollback_errors:
+        details = "; ".join(rollback_errors)
+        raise SystemExit(f"could not update publish files: {error}; rollback incomplete: {details}") from error
+    raise SystemExit(f"could not update publish files: {error}; previous files restored") from error
 
-for path, _ in changes:
+for path, _, _ in changes:
     print(f"updated {path.relative_to(root)}")
 if metadata_changed:
     print("updated tools/publish.json")

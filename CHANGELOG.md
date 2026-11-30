@@ -21,6 +21,7 @@ All notable changes to this project are recorded here. The format follows
 - Brought the Arabic secret-rotation runbook up to date with incident response and history-scan limitations.
 - Disabled Git/Gitleaks color output for history scans and fail closed when a non-empty selected history is reported as zero commits scanned.
 - Disabled unused Go module caching in the installer-only CI job, which has no root module manifest.
+- Restore already-replaced files when a later atomic replacement fails during publish preparation, and test the rollback path with an injected failure.
 
 ## [1.1.1] - 2026-11-26
 
