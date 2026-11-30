@@ -10,8 +10,10 @@ proof, and the result is visible in the pull request. The installer also adds th
 **Does it replace Dependabot, Renovate, SonarQube or my security scanner?** No. It configures Renovate sensibly and
 runs your ecosystem's audit, but it is a small floor, not a full security programme.
 
-**Does any data leave my machine?** No service is involved. The scripts download pinned tool releases from their official
-release pages (verified by checksum) and your package manager talks to its registry as usual.
+**Does any data leave my machine?** Potentially, depending on what you run: no product backend is required, but scripts may
+download pinned tools, package managers and audit commands may send package or dependency metadata to registries or audit
+services, and your project's own commands may use the network. Hosted CI processes source and logs under its provider's terms.
+Review the commands and CI configuration; offline runs may report required gates as `NOT RUN` rather than passing them.
 
 **Can I change the thresholds, or turn a gate off?** Yes. Thresholds live in `.github/engineering-rules.env`.
 Switch a gate off on purpose with `STACK_SKIP_GATES` (it then leaves the required list) and write why next to it.
