@@ -90,7 +90,7 @@ jobs:
         with:
           ruby-version: "3.3"
       - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt && rustup default stable
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake cppcheck clang-format
+      - run: sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 cmake cppcheck clang-format
       - name: Install hadolint and OpenTofu (pinned, checksum-verified)
         run: |
           set -euo pipefail

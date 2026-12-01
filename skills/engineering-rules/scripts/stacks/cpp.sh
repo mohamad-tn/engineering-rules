@@ -25,9 +25,9 @@ run_cpp() {
   fi
   na types "covered by the compiler and cppcheck"
 
-  gate build -- cmake --build "$bdir" --parallel
+  gate build -- cmake --build "$bdir" --config Release --parallel
   if grep -rqsE 'enable_testing|add_test' --include=CMakeLists.txt --include='*.cmake' .; then
-    gate test -- ctest --test-dir "$bdir" --output-on-failure --no-tests=error
+    gate test -- ctest --test-dir "$bdir" --build-config Release --output-on-failure --no-tests=error
   else
     skip test "no tests registered with CTest (enable_testing / add_test)"
   fi

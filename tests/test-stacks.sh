@@ -275,12 +275,12 @@ fi
 dir="$(fixture_copy expo/good)"
 mkdir -p "$dir/node_modules/.bin"
 cp "${STUBS}/stub.sh" "$dir/node_modules/.bin/expo"
-cat >"$dir/node_modules/.bin/expo-stub.js" <<'JS'
+cat >"$dir/expo-stub.js" <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
 fs.appendFileSync(path.join(process.cwd(), ".expo-stub.log"), `expo ${process.argv.slice(2).join(" ")}\n`);
 JS
-printf '@echo off\r\nnode "%%~dp0\\expo-stub.js" %%*\r\nexit /b %%errorlevel%%\r\n' >"$dir/node_modules/.bin/expo.cmd"
+printf '@echo off\r\nnode "%%CD%%\\expo-stub.js" %%*\r\nexit /b %%errorlevel%%\r\n' >"$dir/node_modules/.bin/expo.cmd"
 log="$(mktemp)"
 run_stack "$dir" STUB_LOG="$log" STACK_SKIP_INSTALL=1 STACK_SKIP_GATES=audit
 if [[ "$RC" == 0 ]] && grep -q "framework: expo" <<<"$OUT" && grep -qE "secrets-files +PASS" <<<"$OUT" && { grep -q "expo export --platform android" "$log" || grep -q "expo export --platform android" "$dir/.expo-stub.log" 2>/dev/null; }; then

@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "skills/engineering-rules/scripts"
+BASH_EXE = os.environ.get("ENGINEERING_RULES_TEST_BASH", "bash")
 failed = 0
 passed = 0
 with tempfile.TemporaryDirectory(prefix="er-proof-quality-") as temporary:
@@ -50,7 +51,7 @@ with tempfile.TemporaryDirectory(prefix="er-proof-quality-") as temporary:
         if result.returncode:
             raise RuntimeError(result.stderr)
     sha = run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    command = ["bash", str(scripts / "local-proof.sh"), "--base", sha, "--json"]
+    command = [BASH_EXE, str(scripts / "local-proof.sh"), "--base", sha, "--json"]
     result = run(command)
     data = json.loads(result.stdout)
     check("full proof fails when the stack fails", result.returncode == 1 and not data["ok"] and not data["execution_ok"], result)
