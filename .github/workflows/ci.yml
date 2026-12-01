@@ -153,6 +153,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: tests/fixtures/java-maven/real/pom.xml
       - run: bash skills/engineering-rules/scripts/stack-gates.sh --root tests/fixtures/java-maven/real
         env:
           STACK_REQUIRE: deps,test,build
