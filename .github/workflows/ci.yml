@@ -199,6 +199,11 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
+      - name: Install Cppcheck for Windows Git Bash
+        shell: pwsh
+        run: |
+          choco install cppcheck --version=2.19.0 --yes --no-progress
+          "C:\ProgramData\chocolatey\bin" >> $env:GITHUB_PATH
       - run: bash skills/engineering-rules/scripts/selftest.sh
       - run: bash tests/run-all.sh stacks
       - run: bash tests/run-all.sh installer

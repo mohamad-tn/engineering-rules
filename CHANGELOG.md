@@ -26,6 +26,7 @@ All notable changes to this project are recorded here. The format follows
 - When a gate is explicitly disabled, report `SKIP` even if its tool is unavailable; reserve `NOT RUN` for gates that were selected but could not execute.
 - Support Windows `Scripts` virtual environments in the Python engine; normalize parity-test paths and make Windows symlink, SDK, jq, and Expo test prerequisites report accurately.
 - Run Python-driven shell regressions with the invoking Git Bash on Windows, select Release explicitly for multi-config CMake/CTest, and make the Expo and Ruby Windows fixtures portable.
+- Pin a supported Cppcheck package for Windows CI and retry transient Ubuntu package-repository failures.
 
 ## [1.1.1] - 2026-11-26
 
