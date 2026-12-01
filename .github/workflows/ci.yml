@@ -205,6 +205,9 @@ jobs:
           choco install cppcheck --version=2.19.0 --yes --no-progress
           "C:\ProgramData\chocolatey\bin" >> $env:GITHUB_PATH
       - run: bash skills/engineering-rules/scripts/selftest.sh
-      - run: bash tests/run-all.sh stacks
+      - name: Run stack tests with the installed Cppcheck first on PATH
+        run: |
+          export PATH="/c/ProgramData/chocolatey/bin:$PATH"
+          bash tests/run-all.sh stacks
       - run: bash tests/run-all.sh installer
       - run: bash tests/run-all.sh parity
