@@ -44,7 +44,12 @@ _override_run() {
 }
 
 skip() { _override_run "$1" && return 0; _record "$1" SKIP "$2"; _say "$1" "SKIP    ($2)"; }
-notrun() { _override_run "$1" && return 0; _record "$1" NOTRUN "$2"; _say "$1" "NOT RUN ($2)"; }
+notrun() {
+  _override_run "$1" && return 0
+  _selected "$1" || return 0
+  _record "$1" NOTRUN "$2"
+  _say "$1" "NOT RUN ($2)"
+}
 warn() { _record "$1" WARN "$2"; _say "$1" "WARN    ($2)"; }
 na() { _override_run "$1" && return 0; _record "$1" NA "$2"; _say "$1" "N/A     ($2)"; }
 pass() { _record "$1" PASS "${2:-ok}"; _say "$1" "PASS${2:+    ($2)}"; }

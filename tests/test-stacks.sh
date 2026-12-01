@@ -162,6 +162,15 @@ JSON
   if [[ "$RC" == 1 ]] && grep -qE "lint +FAIL" <<<"$OUT"; then ok "STACK_CMD_<GATE> replaces a gate command"; else bad "command override"; fi
   run_stack "$dir" STACK_SKIP_GATES=lint
   if [[ "$RC" == 0 ]] && grep -q "disabled by STACK_SKIP_GATES" <<<"$OUT"; then ok "STACK_SKIP_GATES disables a gate"; else bad "skip gates"; fi
+  skip_results="$(mktemp)"
+  skip_report="$(STACK_RESULTS="$skip_results" STACK_CUR_ENGINE=go STACK_CUR_DIR=. STACK_SKIP_GATES=audit \
+    bash -c '. "$1"; notrun audit "govulncheck unavailable"' _ "${SKILL}/scripts/stacks/lib.sh" 2>&1)"
+  if grep -Fq $'go\t.\taudit\tSKIP\tdisabled by STACK_SKIP_GATES' "$skip_results" && grep -q "SKIP" <<<"$skip_report"; then
+    ok "STACK_SKIP_GATES reports unavailable gates as SKIP"
+  else
+    bad "STACK_SKIP_GATES did not suppress a NOT RUN gate"; printf '%s\n' "$skip_report" >&2; cat "$skip_results" >&2
+  fi
+  rm -f "$skip_results"
   rm -rf "$dir"
   empty="$(mktemp -d)"; echo "hello" >"$empty/README.md"; git_init "$empty"
   run_stack "$empty"
