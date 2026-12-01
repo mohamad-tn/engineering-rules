@@ -18,8 +18,10 @@ templates="${here}/../templates"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 pass=0
+skipped=0
 
 ok() { echo "PASS  $1"; pass=$((pass + 1)); }
+skip() { echo "SKIP  $1"; skipped=$((skipped + 1)); }
 bad() { echo "FAIL  $1" >&2; exit 1; }
 expect_status() { # <expected> <name> <command...>
   local expected="$1" name="$2" status=0
@@ -92,8 +94,12 @@ expect_status 0 "pr-size: snapshots excluded, 450 lines only warns" \
 expect_output "pr-size: warning printed and 450 counted" "::warning::" "450 counted lines"
 expect_status 1 "pr-size: above fail threshold fails" \
   inrepo env BASE_SHA="$head2" HEAD_SHA="$head3" FAIL_LINES=440 bash "${templates}/pr-size-check.sh"
-expect_status 0 "pr-size: reason label lets it pass" \
-  inrepo env BASE_SHA="$head2" HEAD_SHA="$head3" FAIL_LINES=440 PR_LABELS_JSON='["pr-size-reason"]' bash "${templates}/pr-size-check.sh"
+if command -v jq >/dev/null 2>&1; then
+  expect_status 0 "pr-size: reason label lets it pass" \
+    inrepo env BASE_SHA="$head2" HEAD_SHA="$head3" FAIL_LINES=440 PR_LABELS_JSON='["pr-size-reason"]' bash "${templates}/pr-size-check.sh"
+else
+  skip "pr-size: reason-label exception (jq is required to parse the label payload)"
+fi
 git -C "$repo" mv src/big.ts src/renamed.ts
 git_commit "chore: rename"
 head4="$(git -C "$repo" rev-parse HEAD)"
@@ -143,4 +149,4 @@ if command -v jq >/dev/null 2>&1; then
 fi
 
 echo
-echo "selftest: ${pass} checks passed"
+echo "selftest: ${pass} checks passed, ${skipped} skipped"

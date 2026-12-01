@@ -33,6 +33,17 @@ if need cargo "rust fixtures"; then
   fi
 fi
 if need python3 "python fixtures"; then
+  win_venv="$(mktemp -d)"
+  mkdir -p "$win_venv/Scripts"
+  : >"$win_venv/Scripts/python.exe"
+  chmod +x "$win_venv/Scripts/python.exe"
+  selected_python="$(bash -c '. "$1"; python_venv_python "$2"' _ "${SKILL}/scripts/stacks/python.sh" "$win_venv")"
+  if [[ "$selected_python" == "$win_venv/Scripts/python.exe" ]]; then
+    ok "python: Windows Scripts virtualenv interpreter is recognized"
+  else
+    bad "python: Windows Scripts virtualenv interpreter was not recognized"
+  fi
+  rm -rf "$win_venv"
   check_fixture "python: good project passes" python/good pass "lint +PASS" STACK_SKIP_GATES=audit
   check_fixture "python: lint, format and test failures" python/bad fail "lint +FAIL"
   check_fixture "python: unpinned requirements fail" python/unpinned fail "pinned +FAIL"
@@ -84,11 +95,15 @@ if need bundle "ruby fixtures"; then
   check_fixture "ruby: failing test fails" ruby/bad fail "test +FAIL"
 fi
 if need dotnet "dotnet fixtures"; then
-  mkdir -p /tmp/empty-nuget-source
-  offline='STACK_CMD_DEPS=dotnet restore --source /tmp/empty-nuget-source'
-  # the fixture has no test project, so "test" is not required here
-  check_fixture "dotnet: good project passes" dotnet/good pass "build +PASS" "$offline" STACK_REQUIRE=deps,build
-  check_fixture "dotnet: warning-as-error fails the build" dotnet/bad fail "build +FAIL" "$offline" STACK_REQUIRE=deps,build
+  if (cd "${FIXTURES}/dotnet/good" && dotnet --version >/dev/null 2>&1); then
+    mkdir -p /tmp/empty-nuget-source
+    offline='STACK_CMD_DEPS=dotnet restore --source /tmp/empty-nuget-source'
+    # The fixture has no test project, so "test" is not required here.
+    check_fixture "dotnet: good project passes" dotnet/good pass "build +PASS" "$offline" STACK_REQUIRE=deps,build
+    check_fixture "dotnet: warning-as-error fails the build" dotnet/bad fail "build +FAIL" "$offline" STACK_REQUIRE=deps,build
+  else
+    skipped "dotnet fixtures (SDK required by tests/fixtures/dotnet/good/global.json is unavailable)"
+  fi
 fi
 if need php "php fixtures"; then
   check_fixture "php: good project passes (test override)" php/good pass "test +PASS" "STACK_CMD_TEST=php tests/run.php"
@@ -260,11 +275,22 @@ fi
 dir="$(fixture_copy expo/good)"
 mkdir -p "$dir/node_modules/.bin"
 cp "${STUBS}/stub.sh" "$dir/node_modules/.bin/expo"
+cat >"$dir/node_modules/.bin/expo-stub.js" <<'JS'
+const fs = require("node:fs");
+const path = require("node:path");
+fs.appendFileSync(path.join(process.cwd(), ".expo-stub.log"), `expo ${process.argv.slice(2).join(" ")}\n`);
+JS
+printf '@echo off\r\nnode "%%~dp0\\expo-stub.js" %%*\r\nexit /b %%errorlevel%%\r\n' >"$dir/node_modules/.bin/expo.cmd"
 log="$(mktemp)"
 run_stack "$dir" STUB_LOG="$log" STACK_SKIP_INSTALL=1 STACK_SKIP_GATES=audit
-if [[ "$RC" == 0 ]] && grep -q "framework: expo" <<<"$OUT" && grep -qE "secrets-files +PASS" <<<"$OUT" && grep -q "expo export --platform android" "$log"; then
+if [[ "$RC" == 0 ]] && grep -q "framework: expo" <<<"$OUT" && grep -qE "secrets-files +PASS" <<<"$OUT" && { grep -q "expo export --platform android" "$log" || grep -q "expo export --platform android" "$dir/.expo-stub.log" 2>/dev/null; }; then
   ok "expo: secret-file check and expo export run"
-else bad "expo good case rc=$RC"; printf '%s\n' "$OUT" | tail -n 15 >&2; fi
+else
+  bad "expo good case rc=$RC"
+  printf '%s\n' "$OUT" | sed 's/^/        /' >&2
+  [[ -f "$log" ]] && { echo "        stub log:" >&2; sed 's/^/        /' "$log" >&2; }
+  [[ -f "$dir/.expo-stub.log" ]] && { echo "        Windows shim log:" >&2; sed 's/^/        /' "$dir/.expo-stub.log" >&2; }
+fi
 rm -rf "$dir" "$log"
 dir="$(fixture_copy expo/bad)"
 printf x >"$dir/release.keystore"   # created at test time: no key files are stored in this repository

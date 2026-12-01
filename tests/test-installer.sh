@@ -68,12 +68,17 @@ grep -q "STACK_REQUIRE=deps,test" "$fl/.github/engineering-rules.env" && ok "flu
 
 # A symlinked parent must never redirect writes outside the chosen target.
 unsafe="$(new_repo '')"; outside="$(mktemp -d)"
-mkdir -p "$unsafe/.github"; ln -s "$outside" "$unsafe/.github/scripts"
-out="$(bash "$INSTALL" --target "$unsafe" --stack none 2>&1)"; rc=$?
-if [[ "$rc" != 0 ]] && grep -q "refusing symlink in destination path" <<<"$out" && [[ -z "$(find "$outside" -mindepth 1 -print -quit)" ]]; then
-  ok "installer refuses symlinked destination parents without writing outside target"
+mkdir -p "$unsafe/.github"
+if ln -s "$outside" "$unsafe/.github/scripts" 2>/dev/null && [[ "$(readlink "$unsafe/.github/scripts" 2>/dev/null)" == "$outside" ]]; then
+  out="$(bash "$INSTALL" --target "$unsafe" --stack none 2>&1)"; rc=$?
+  if [[ "$rc" != 0 ]] && grep -q "refusing symlink in destination path" <<<"$out" && [[ -z "$(find "$outside" -mindepth 1 -print -quit)" ]]; then
+    ok "installer refuses symlinked destination parents without writing outside target"
+  else
+    bad "installer followed symlink (rc=$rc)"; printf '%s\n' "$out" >&2
+  fi
 else
-  bad "installer followed symlink (rc=$rc)"; printf '%s\n' "$out" >&2
+  rm -rf "$unsafe/.github/scripts"
+  skipped "installer symlink protection (filesystem did not create a detectable symlink)"
 fi
 rm -rf "$unsafe" "$outside"
 
@@ -97,12 +102,17 @@ rm -rf "$newskill"
 
 upd_unsafe="$(new_repo go/good)"; update_outside="$(mktemp -d)"
 bash "$INSTALL" --target "$upd_unsafe" --stack go >/dev/null 2>&1
-rm -rf "$upd_unsafe/.github/scripts"; ln -s "$update_outside" "$upd_unsafe/.github/scripts"
-out="$(bash "$INSTALL" --target "$upd_unsafe" --update 2>&1)"; rc=$?
-if [[ "$rc" != 0 ]] && grep -q "refusing symlink in destination path" <<<"$out" && [[ -z "$(find "$update_outside" -mindepth 1 -print -quit)" ]]; then
-  ok "installer update refuses symlinked managed paths"
+rm -rf "$upd_unsafe/.github/scripts"
+if ln -s "$update_outside" "$upd_unsafe/.github/scripts" 2>/dev/null && [[ "$(readlink "$upd_unsafe/.github/scripts" 2>/dev/null)" == "$update_outside" ]]; then
+  out="$(bash "$INSTALL" --target "$upd_unsafe" --update 2>&1)"; rc=$?
+  if [[ "$rc" != 0 ]] && grep -q "refusing symlink in destination path" <<<"$out" && [[ -z "$(find "$update_outside" -mindepth 1 -print -quit)" ]]; then
+    ok "installer update refuses symlinked managed paths"
+  else
+    bad "installer update followed symlink (rc=$rc)"; printf '%s\n' "$out" >&2
+  fi
 else
-  bad "installer update followed symlink (rc=$rc)"; printf '%s\n' "$out" >&2
+  rm -rf "$upd_unsafe/.github/scripts"
+  skipped "installer update symlink protection (filesystem did not create a detectable symlink)"
 fi
 rm -rf "$upd_unsafe" "$update_outside"
 
@@ -111,8 +121,12 @@ ci_repo="$(new_repo '')"
 git -C "$ci_repo" remote add origin ssh://git@github.com/acme/shop.git
 git -C "$ci_repo" update-ref refs/remotes/origin/main HEAD
 git -C "$ci_repo" checkout -q -b feature/ci-local
-slug_json="$(bash "${SKILL}/scripts/ci-local.sh" event "$ci_repo")"
-[[ "$(jq -r .repository.full_name <<<"$slug_json")" == "acme/shop" ]] && ok "ci-local parses ssh:// remotes into owner/repository" || bad "ci-local SSH slug"
+if command -v jq >/dev/null 2>&1; then
+  slug_json="$(bash "${SKILL}/scripts/ci-local.sh" event "$ci_repo")"
+  [[ "$(jq -r .repository.full_name <<<"$slug_json")" == "acme/shop" ]] && ok "ci-local parses ssh:// remotes into owner/repository" || bad "ci-local SSH slug"
+else
+  skipped "ci-local SSH slug (needs jq to build and inspect the event payload)"
+fi
 echo "untracked" >"$ci_repo/untracked-source.txt"
 out="$(bash "${SKILL}/scripts/ci-local.sh" run "$ci_repo" 2>&1)"; rc=$?
 [[ "$rc" != 0 ]] && grep -q "tracked or untracked changes" <<<"$out" && ok "ci-local refuses untracked source before workflow execution" || bad "ci-local missed untracked files"
