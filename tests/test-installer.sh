@@ -97,8 +97,51 @@ out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update 2>&1)"; rc=$
 grep -q "my own tweak" "$upd/.github/scripts/stacks/go.sh" && [[ -f "$upd/.github/scripts/stacks/go.sh.new" ]] && grep -q "CONFLICT" <<<"$out" && ok "update keeps a file you edited and writes the new version as .new" || bad "update conflict handling"
 grep -q "my own rules" "$upd/AGENTS.md" && ok "update never touches AGENTS.md, docs or configs" || bad "update touched AGENTS.md"
 grep -q "conflicts 1" <<<"$out" && ok "update reports a summary" || bad "update summary"
+echo "# v3 change" >>"$newskill/scripts/policy-gates.mjs"
+echo "# v3 change" >>"$newskill/scripts/stacks/go.sh"
+before_policy="$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)"
+before_candidate="$(sha256sum "$upd/.github/scripts/stacks/go.sh.new" | cut -d' ' -f1)"
+before_manifest="$(sha256sum "$upd/.github/engineering-rules.manifest" | cut -d' ' -f1)"
+out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update 2>&1)"; rc=$?
+if [[ "$rc" == 2 ]] && grep -q "refusing to overwrite existing update candidate" <<<"$out" \
+  && [[ "$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)" == "$before_policy" ]] \
+  && [[ "$(sha256sum "$upd/.github/scripts/stacks/go.sh.new" | cut -d' ' -f1)" == "$before_candidate" ]] \
+  && [[ "$(sha256sum "$upd/.github/engineering-rules.manifest" | cut -d' ' -f1)" == "$before_manifest" ]]; then
+  ok "update refuses to overwrite an existing .new and makes no partial changes"
+else
+  bad "update overwrote .new or changed files before preflight completed (rc=$rc)"; echo "$out" >&2
+fi
 bash "$INSTALL" --target "$dry" --update >/dev/null 2>&1; [[ $? -eq 2 ]] && ok "update without a manifest is refused with a clear message" || bad "update without manifest"
 rm -rf "$newskill"
+
+txn_source="$(mktemp -d)"; cp -a "${SKILL}/." "$txn_source/"
+txn_target="$(new_repo go/good)"
+bash "$INSTALL" --target "$txn_target" --stack go >/dev/null 2>&1
+echo "# transaction user edit" >>"$txn_target/.github/scripts/stacks/go.sh"
+echo "# transaction update" >>"$txn_source/scripts/policy-gates.mjs"
+echo "# transaction update" >>"$txn_source/scripts/stacks/go.sh"
+txn_bin="$(mktemp -d)"
+cat >"$txn_bin/cp" <<'EOF'
+#!/usr/bin/env bash
+case "${2:-}" in
+  */.github/scripts/stacks/go.sh.new) echo "injected candidate copy failure" >&2; exit 73 ;;
+esac
+exec /bin/cp "$@"
+EOF
+chmod +x "$txn_bin/cp"
+before_policy="$(sha256sum "$txn_target/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)"
+before_manifest="$(sha256sum "$txn_target/.github/engineering-rules.manifest" | cut -d' ' -f1)"
+out="$(PATH="$txn_bin:$PATH" bash "$txn_source/scripts/install.sh" --target "$txn_target" --update 2>&1)"; rc=$?
+if [[ "$rc" == 73 ]] && grep -q "previous managed files and manifest were restored" <<<"$out" \
+  && [[ "$(sha256sum "$txn_target/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)" == "$before_policy" ]] \
+  && [[ "$(sha256sum "$txn_target/.github/engineering-rules.manifest" | cut -d' ' -f1)" == "$before_manifest" ]] \
+  && grep -q "transaction user edit" "$txn_target/.github/scripts/stacks/go.sh" \
+  && [[ ! -e "$txn_target/.github/scripts/stacks/go.sh.new" ]]; then
+  ok "failed update restores prior files and manifest without losing user edits"
+else
+  bad "failed update did not roll back completely (rc=$rc)"; echo "$out" >&2
+fi
+rm -rf "$txn_source" "$txn_target" "$txn_bin"
 
 upd_unsafe="$(new_repo go/good)"; update_outside="$(mktemp -d)"
 bash "$INSTALL" --target "$upd_unsafe" --stack go >/dev/null 2>&1
@@ -157,6 +200,17 @@ marker="$fresh/doctor-config-command-ran"
 printf '\nWARN_LINES=$(touch %s)\n' "$marker" >>"$fresh/.github/engineering-rules.env"
 (cd "$fresh" && bash .github/scripts/doctor.sh >/dev/null 2>&1) || true
 [[ ! -e "$marker" ]] && ok "doctor parses env data without executing shell expressions" || bad "doctor executed repository config"
+cat >"$fresh/.github/scripts/stack-gates.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "injected stack detection failure" >&2
+exit 23
+EOF
+out="$(cd "$fresh" && bash .github/scripts/doctor.sh 2>&1)"; rc=$?
+if [[ "$rc" == 1 ]] && grep -q "injected stack detection failure" <<<"$out" && grep -q "\[FAIL\] stack detection failed (stack-gates exit 23)" <<<"$out" && ! grep -q "no supported stack detected" <<<"$out"; then
+  ok "doctor reports stack detection errors as failures"
+else
+  bad "doctor swallowed stack detection failure (rc=$rc)"; echo "$out" >&2
+fi
 
 e2e_edition() { # <install script> <label>
   local script="$1" label="$2" e2e out rc

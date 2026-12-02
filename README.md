@@ -312,7 +312,7 @@ New version of the skill? Refresh the scripts and workflows without losing your 
 bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
 ```
 
-Files you changed are kept and the new version is written next to them as `.new`. Your `AGENTS.md`, docs and configs are never touched.
+Files you changed are kept and the new version is written next to them as `.new`; an existing different `.new` file is never overwritten. If an update copy fails, the installer restores the managed files and manifest. Your `AGENTS.md`, docs and configs are never touched.
 
 ## How it compares
 

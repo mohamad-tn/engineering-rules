@@ -27,6 +27,8 @@ All notable changes to this project are recorded here. The format follows
 - Support Windows `Scripts` virtual environments in the Python engine; normalize parity-test paths and make Windows symlink, SDK, jq, and Expo test prerequisites report accurately.
 - Run Python-driven shell regressions with the invoking Git Bash on Windows, select Release explicitly for multi-config CMake/CTest, and make the Expo and Ruby Windows fixtures portable.
 - Pin Cppcheck 2.19 for Windows CI, invoke the executable from its installation directory, and verify the selected binary and `cfg/std.cfg`; retry transient Ubuntu package-repository failures.
+- Preserve managed files and the manifest if an installer update fails partway, refuse to overwrite a different `.new` file, and report stack-discovery failures in `doctor` instead of treating them as an empty stack.
+- Point Arabic upgrade instructions to the Arabic installer and document update-conflict and rollback behavior in both language editions.
 
 ## [1.1.1] - 2026-11-26
 

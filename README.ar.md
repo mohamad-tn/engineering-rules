@@ -309,12 +309,12 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 <div dir="ltr">
 
 ```bash
-bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update
 ```
 
 </div>
 
-الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
+الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`؛ ولا يُستبدل ملف `.new` موجود ومختلف. وإذا فشل نسخ أي ملف أثناء التحديث، يعيد المثبّت الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
 
 ## كيف يقارن بغيره
 
