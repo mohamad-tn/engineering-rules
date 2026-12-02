@@ -3,8 +3,21 @@
 # Python engine: Django, FastAPI, Flask, libraries, data / ML projects.
 # Managers: uv (uv.lock), Poetry (poetry.lock), pip (pinned requirements.txt).
 
+python_venv_python() {
+  local venv="$1"
+  if [[ -x "${venv}/bin/python" ]]; then
+    printf '%s\n' "${venv}/bin/python"
+  elif [[ -x "${venv}/Scripts/python.exe" ]]; then
+    printf '%s\n' "${venv}/Scripts/python.exe"
+  elif [[ -x "${venv}/Scripts/python" ]]; then
+    printf '%s\n' "${venv}/Scripts/python"
+  else
+    return 1
+  fi
+}
+
 run_python() {
-  local mgr="" venv="" py="python3" fw="python"
+  local mgr="" venv="" py="python3" venv_python="" venv_bin="" fw="python"
   if [[ -f uv.lock ]]; then mgr=uv
   elif [[ -f poetry.lock ]]; then mgr=poetry
   elif [[ -f requirements.txt ]]; then mgr=pip
@@ -151,10 +164,30 @@ PY
         pass pinned "all direct and included requirements use =="
       fi
       venv="${STACK_PY_VENV:-$(mktemp -d)/venv}"
-      gate_net deps -- bash -c "python3 -m venv '${venv}' && '${venv}/bin/pip' install --disable-pip-version-check -q ${reqs[*]}"
+      # shellcheck disable=SC2016  # The literal is evaluated by the child shell; values are positional arguments.
+      gate_net deps -- bash -c '
+        venv="$1"; shift
+        python3 -m venv "$venv" || exit $?
+        if [[ -x "$venv/bin/python" ]]; then
+          py="$venv/bin/python"
+        elif [[ -x "$venv/Scripts/python.exe" ]]; then
+          py="$venv/Scripts/python.exe"
+        elif [[ -x "$venv/Scripts/python" ]]; then
+          py="$venv/Scripts/python"
+        else
+          echo "Python virtual environment has no interpreter under bin/ or Scripts/" >&2
+          exit 127
+        fi
+        "$py" -m pip install --disable-pip-version-check -q "$@"
+      ' _ "$venv" "${reqs[@]}"
       ;;
   esac
-  [[ -n "$venv" && -d "$venv/bin" ]] && { export PATH="${venv}/bin:${PATH}"; py="${venv}/bin/python"; }
+  if [[ -n "$venv" ]] && venv_python="$(python_venv_python "$venv" 2>/dev/null)"; then
+    venv_bin="$(dirname "$venv_python")"
+    PATH="${venv_bin}:${PATH}"
+    export PATH
+    py="$venv_python"
+  fi
   [[ -x "$py" ]] || py="python3"
 
   # format and lint

@@ -58,11 +58,12 @@ response, application-specific security testing or protected-branch policy.
 ## What it is
 
 - **A short rules file** (`AGENTS.md`) that humans and AI assistants follow the same way.
-- **Gates**: scripts that fail a pull request for the problems above. They are plain shell
-  and Node, so they run in any CI and on your machine.
+- **Gates**: scripts that can fail a pull request when installed and configured as required CI checks.
+  The runners are mainly Bash and Node; stack gates also need the project's tools, and some maintenance
+  utilities use Python. Run them locally or on a compatible CI runner with those prerequisites.
 - **Stack adapters** for Node, React, Vue, Angular, Next.js, React Native, .NET, Laravel, Flutter,
   Python, Java, Go, Rust, Ruby, Swift, C/C++, Terraform and Docker. Available gates vary by stack,
-  project scripts, installed tools and profile; `SKIP`, `NOT RUN` and `N/A` are distinct outcomes.
+  project scripts, installed tools and profile; `SKIP`, `NOT RUN`, `WARN` and `N/A` are distinct outcomes.
 - **Local results**: `local-proof.sh` runs the configured checks and prints a block for a committed
   change. It reports when a gate did not run; `--allow-missing` or `--no-stack` is not a passing proof.
   Hosted CI and branch protection remain optional choices for the adopting team.
@@ -278,8 +279,8 @@ More in [`docs/project-types.md`](docs/project-types.md).
 ## How it works, and why it is built this way
 
 - **Small core, optional adapters.** The universal rules fit on a page. Stacks and the domain module are separate files you load only if you need them.
-- **Scripts, not a service.** Everything is shell and Node. No account, no server, no data leaves your machine. Tools it downloads are pinned and checksum-verified.
-- **"Nothing ran" is never green.** Gates are PASS, FAIL, SKIP, NOT RUN or N/A. The ones you require fail when they did not actually run.
+- **Scripts, not a service.** No always-on product service or account is required. The gate runners are mainly Bash and Node; some maintenance and release utilities use Python. Commands may download pinned tools, contact package registries or audit services, or make other network requests through your project's own commands. Hosted CI processes your source and logs under its provider's terms. Downloaded tools are checksum-verified.
+- **"Nothing ran" is never green.** Gates are PASS, FAIL, SKIP, NOT RUN, WARN or N/A. Required SKIP, NOT RUN or WARN results do not satisfy `STACK_REQUIRE`; N/A remains non-applicable.
 - **Honest status.** Every rule is marked Enforced, Review, Ops or **Planned** ([rules index](skills/engineering-rules/references/rules-index.md)).
 - **Works without paid CI.** If hosted CI is off, run the same scripts locally and paste the proof; there is a four-level fallback plan ([continuity](skills/engineering-rules/references/continuity.md)).
 - **Humans merge.** Assistants never do.
@@ -311,7 +312,7 @@ New version of the skill? Refresh the scripts and workflows without losing your 
 bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
 ```
 
-Files you changed are kept and the new version is written next to them as `.new`. Your `AGENTS.md`, docs and configs are never touched.
+Files you changed are kept and the new version is written next to them as `.new`; an existing different `.new` file is never overwritten. If an update copy fails, the installer restores the managed files and manifest. Your `AGENTS.md`, docs and configs are never touched.
 
 ## How it compares
 
@@ -319,7 +320,7 @@ Files you changed are kept and the new version is written next to them as `.new`
 |---|---|---|
 | pre-commit, Husky | run checks on one machine before a commit | the same checks in CI and as pasted proof, plus rules for AI agents |
 | MegaLinter, Super-Linter | lint many languages in CI | delivery rules (secret history, docs with code, PR size, flag expiry), a required-gate policy, proof without CI |
-| Danger, reviewdog | comment on pull requests | failing checks you can also run locally, in any CI |
+| Danger, reviewdog | comment on pull requests | failing checks you can also run locally or on a compatible CI runner |
 | SonarQube, Snyk, Dependabot | deep code quality and vulnerability analysis | a small floor that runs your ecosystem's audit; use them together |
 | A rules file alone (`AGENTS.md`, `CLAUDE.md`) | tells an agent what to do | gates that check the agent really did it |
 
@@ -332,8 +333,8 @@ bash tests/run-all.sh
 | Suite | What it proves |
 |---|---|
 | core | each gate passes on good input and fails on bad input |
-| stacks | 46 cases: real Go, Rust, Python, Ruby, .NET, PHP, Node, React (Vite), Next.js, C++, Terraform and Docker projects, good and bad; command-level tests for Flutter, Swift, Maven, Gradle, Laravel tooling, Expo and Rails |
-| installer | 42 cases: install, idempotence, options, doctor, a full local proof in an adopted repository (both languages), and safe updates |
+| stacks | positive and negative fixtures using real toolchains and command-level stubs; which checks run depends on installed tools and the CI runner (see the test matrix) |
+| installer | installation, idempotence, options, doctor, local proof in an adopted repository in both language variants, and safe updates |
 | demo | the before/after demo keeps telling the truth |
 | parity | the Arabic edition mirrors the English one: same files, byte-identical scripts, same sections, tables and code blocks |
 | portability | macOS (bash 3.2, BSD sed, no GNU timeout) and Git Bash differences, simulated; paths with spaces |
@@ -365,7 +366,7 @@ More questions: [`docs/faq.md`](docs/faq.md).
 - More engines (Kotlin Multiplatform, Elixir, Scala, Deno, Bazel) are welcome: see [CONTRIBUTING](CONTRIBUTING.md#add-a-stack).
 - Architecture tests, migration linting, container build proofs and time-zone matrices are **Planned**: the guide describes them but they depend on your code and database, so they are not turnkey gates.
 - Flutter and Java gates are verified at the command level here, and the repository CI has jobs that run them with real toolchains. Those jobs are marked experimental until they stay green on GitHub.
-- If an optional tool is missing (for example `rustfmt` or `clippy`), that gate is reported as NOT RUN, not as a failure. Required gates that did not run still fail the build.
+- If an optional tool is missing (for example `rustfmt` or `clippy`), that gate is reported as NOT RUN, not as a failure. Required SKIP, NOT RUN or WARN results still prevent a pass; N/A remains reserved for checks that do not apply.
 - The scripts are bash and Node; native Windows shells are not supported. On Windows use WSL or Git Bash.
 
 ## Contributing

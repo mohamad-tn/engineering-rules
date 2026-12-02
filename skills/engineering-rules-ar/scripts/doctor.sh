@@ -85,21 +85,25 @@ if [[ -f .github/engineering-rules.env ]]; then
   )
 fi
 if [[ -f .github/scripts/stack-gates.sh ]]; then
-  stacks="$(bash .github/scripts/stack-gates.sh --root . --list 2>/dev/null || true)"
-  if [[ -z "$stacks" ]]; then
-    warn "no supported stack detected (stack gates will report N/A)"
+  if stacks="$(bash .github/scripts/stack-gates.sh --root . --list)"; then
+    if [[ -z "$stacks" ]]; then
+      warn "no supported stack detected (stack gates will report N/A)"
+    else
+      pass "stacks detected: $(echo "$stacks" | awk '{printf "%s(%s) ", $1, $2}')"
+      while read -r eng _; do
+        case "$eng" in
+          node) tool=node ;; dotnet) tool=dotnet ;; php) tool=php ;; flutter) tool=dart ;;
+          python) tool=python3 ;; java) tool=java ;; go) tool=go ;; rust) tool=cargo ;; ruby) tool=ruby ;;
+          cpp) tool=cmake ;; docker) tool=hadolint ;; terraform) tool=tofu ;; swift) tool=swift ;;
+          *) tool="" ;;
+        esac
+        [[ -z "$tool" ]] && continue
+        command -v "$tool" >/dev/null 2>&1 && pass "toolchain for ${eng}: ${tool} found" || warn "toolchain for ${eng}: ${tool} not on PATH (its gates will be NOT RUN here)"
+      done <<<"$stacks"
+    fi
   else
-    pass "stacks detected: $(echo "$stacks" | awk '{printf "%s(%s) ", $1, $2}')"
-    while read -r eng _; do
-      case "$eng" in
-        node) tool=node ;; dotnet) tool=dotnet ;; php) tool=php ;; flutter) tool=dart ;;
-        python) tool=python3 ;; java) tool=java ;; go) tool=go ;; rust) tool=cargo ;; ruby) tool=ruby ;;
-        cpp) tool=cmake ;; docker) tool=hadolint ;; terraform) tool=tofu ;; swift) tool=swift ;;
-        *) tool="" ;;
-      esac
-      [[ -z "$tool" ]] && continue
-      command -v "$tool" >/dev/null 2>&1 && pass "toolchain for ${eng}: ${tool} found" || warn "toolchain for ${eng}: ${tool} not on PATH (its gates will be NOT RUN here)"
-    done <<<"$stacks"
+    stack_rc=$?
+    fail "stack detection failed (stack-gates exit ${stack_rc})"
   fi
   for wf in .github/workflows/stack-*.yml; do
     [[ -e "$wf" ]] && pass "workflow ${wf#.github/workflows/}"

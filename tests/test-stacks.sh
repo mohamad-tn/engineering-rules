@@ -33,6 +33,17 @@ if need cargo "rust fixtures"; then
   fi
 fi
 if need python3 "python fixtures"; then
+  win_venv="$(mktemp -d)"
+  mkdir -p "$win_venv/Scripts"
+  : >"$win_venv/Scripts/python.exe"
+  chmod +x "$win_venv/Scripts/python.exe"
+  selected_python="$(bash -c '. "$1"; python_venv_python "$2"' _ "${SKILL}/scripts/stacks/python.sh" "$win_venv")"
+  if [[ "$selected_python" == "$win_venv/Scripts/python.exe" ]]; then
+    ok "python: Windows Scripts virtualenv interpreter is recognized"
+  else
+    bad "python: Windows Scripts virtualenv interpreter was not recognized"
+  fi
+  rm -rf "$win_venv"
   check_fixture "python: good project passes" python/good pass "lint +PASS" STACK_SKIP_GATES=audit
   check_fixture "python: lint, format and test failures" python/bad fail "lint +FAIL"
   check_fixture "python: unpinned requirements fail" python/unpinned fail "pinned +FAIL"
@@ -84,11 +95,15 @@ if need bundle "ruby fixtures"; then
   check_fixture "ruby: failing test fails" ruby/bad fail "test +FAIL"
 fi
 if need dotnet "dotnet fixtures"; then
-  mkdir -p /tmp/empty-nuget-source
-  offline='STACK_CMD_DEPS=dotnet restore --source /tmp/empty-nuget-source'
-  # the fixture has no test project, so "test" is not required here
-  check_fixture "dotnet: good project passes" dotnet/good pass "build +PASS" "$offline" STACK_REQUIRE=deps,build
-  check_fixture "dotnet: warning-as-error fails the build" dotnet/bad fail "build +FAIL" "$offline" STACK_REQUIRE=deps,build
+  if (cd "${FIXTURES}/dotnet/good" && dotnet --version >/dev/null 2>&1); then
+    mkdir -p /tmp/empty-nuget-source
+    offline='STACK_CMD_DEPS=dotnet restore --source /tmp/empty-nuget-source'
+    # The fixture has no test project, so "test" is not required here.
+    check_fixture "dotnet: good project passes" dotnet/good pass "build +PASS" "$offline" STACK_REQUIRE=deps,build
+    check_fixture "dotnet: warning-as-error fails the build" dotnet/bad fail "build +FAIL" "$offline" STACK_REQUIRE=deps,build
+  else
+    skipped "dotnet fixtures (SDK required by tests/fixtures/dotnet/good/global.json is unavailable)"
+  fi
 fi
 if need php "php fixtures"; then
   check_fixture "php: good project passes (test override)" php/good pass "test +PASS" "STACK_CMD_TEST=php tests/run.php"
@@ -136,13 +151,41 @@ echo "== policy of the runner"
 if need npm "runner policy"; then
   dir="$(fixture_copy node/good)"
   run_stack "$dir" STACK_REQUIRE=deps,lint,types,test
-  if [[ "$RC" == 1 ]] && grep -q "types" <<<"$OUT" && grep -q "Required gates that did not run" <<<"$OUT"; then ok "required gate that was skipped fails the run"; else bad "required-gate policy"; fi
+  if [[ "$RC" == 1 ]] && grep -q "types" <<<"$OUT" && grep -q "Required gates that did not PASS" <<<"$OUT"; then ok "required gate that was skipped fails the run"; else bad "required-gate policy"; fi
+  library="$(fixture_copy node/good)"
+  cat >"$library/package.json" <<'JSON'
+{"name":"fixture-library","version":"1.0.0","main":"index.js"}
+JSON
+  printf 'module.exports = {}\n' >"$library/index.js"
+  rm -f "$library"/package-lock.json "$library"/npm-shrinkwrap.json "$library"/pnpm-lock.yaml "$library"/yarn.lock "$library"/bun.lockb "$library"/bun.lock
+  run_stack "$library" STACK_ONLY=lockfile
+  if [[ "$RC" == 1 ]] && grep -qE "lockfile +WARN" <<<"$OUT" && grep -q "Required gates that did not PASS" <<<"$OUT"; then
+    ok "required WARN gate fails the run"
+  else
+    bad "required WARN gate was accepted"; printf '%s\n' "$OUT" | tail -n 10 >&2
+  fi
+  run_stack "$library" STACK_ONLY=deps STACK_CMD_DEPS=true
+  if [[ "$RC" == 0 ]] && grep -qE "lockfile +WARN" <<<"$OUT"; then
+    ok "optional WARN gate does not fail the run"
+  else
+    bad "optional WARN gate changed the exit status"; printf '%s\n' "$OUT" | tail -n 10 >&2
+  fi
+  rm -rf "$library"
   run_stack "$dir" STACK_STRICT=1
   if [[ "$RC" == 1 ]]; then ok "strict mode requires format, lint, types, audit"; else bad "strict mode did not fail"; fi
   run_stack "$dir" STACK_CMD_LINT=false
   if [[ "$RC" == 1 ]] && grep -qE "lint +FAIL" <<<"$OUT"; then ok "STACK_CMD_<GATE> replaces a gate command"; else bad "command override"; fi
   run_stack "$dir" STACK_SKIP_GATES=lint
   if [[ "$RC" == 0 ]] && grep -q "disabled by STACK_SKIP_GATES" <<<"$OUT"; then ok "STACK_SKIP_GATES disables a gate"; else bad "skip gates"; fi
+  skip_results="$(mktemp)"
+  skip_report="$(STACK_RESULTS="$skip_results" STACK_CUR_ENGINE=go STACK_CUR_DIR=. STACK_SKIP_GATES=audit \
+    bash -c '. "$1"; notrun audit "govulncheck unavailable"' _ "${SKILL}/scripts/stacks/lib.sh" 2>&1)"
+  if grep -Fq $'go\t.\taudit\tSKIP\tdisabled by STACK_SKIP_GATES' "$skip_results" && grep -q "SKIP" <<<"$skip_report"; then
+    ok "STACK_SKIP_GATES reports unavailable gates as SKIP"
+  else
+    bad "STACK_SKIP_GATES did not suppress a NOT RUN gate"; printf '%s\n' "$skip_report" >&2; cat "$skip_results" >&2
+  fi
+  rm -f "$skip_results"
   rm -rf "$dir"
   empty="$(mktemp -d)"; echo "hello" >"$empty/README.md"; git_init "$empty"
   run_stack "$empty"
@@ -232,11 +275,22 @@ fi
 dir="$(fixture_copy expo/good)"
 mkdir -p "$dir/node_modules/.bin"
 cp "${STUBS}/stub.sh" "$dir/node_modules/.bin/expo"
+cat >"$dir/expo-stub.js" <<'JS'
+const fs = require("node:fs");
+const path = require("node:path");
+fs.appendFileSync(path.join(process.cwd(), ".expo-stub.log"), `expo ${process.argv.slice(2).join(" ")}\n`);
+JS
+printf '@echo off\r\nnode "%%CD%%\\expo-stub.js" %%*\r\nexit /b %%errorlevel%%\r\n' >"$dir/node_modules/.bin/expo.cmd"
 log="$(mktemp)"
 run_stack "$dir" STUB_LOG="$log" STACK_SKIP_INSTALL=1 STACK_SKIP_GATES=audit
-if [[ "$RC" == 0 ]] && grep -q "framework: expo" <<<"$OUT" && grep -qE "secrets-files +PASS" <<<"$OUT" && grep -q "expo export --platform android" "$log"; then
+if [[ "$RC" == 0 ]] && grep -q "framework: expo" <<<"$OUT" && grep -qE "secrets-files +PASS" <<<"$OUT" && { grep -q "expo export --platform android" "$log" || grep -q "expo export --platform android" "$dir/.expo-stub.log" 2>/dev/null; }; then
   ok "expo: secret-file check and expo export run"
-else bad "expo good case rc=$RC"; printf '%s\n' "$OUT" | tail -n 15 >&2; fi
+else
+  bad "expo good case rc=$RC"
+  printf '%s\n' "$OUT" | sed 's/^/        /' >&2
+  [[ -f "$log" ]] && { echo "        stub log:" >&2; sed 's/^/        /' "$log" >&2; }
+  [[ -f "$dir/.expo-stub.log" ]] && { echo "        Windows shim log:" >&2; sed 's/^/        /' "$dir/.expo-stub.log" >&2; }
+fi
 rm -rf "$dir" "$log"
 dir="$(fixture_copy expo/bad)"
 printf x >"$dir/release.keystore"   # created at test time: no key files are stored in this repository

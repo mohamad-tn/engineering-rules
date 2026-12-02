@@ -12,6 +12,10 @@ if (( ${ER_BASH_MAJOR:-${BASH_VERSINFO[0]}} < 4 )); then
 fi
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/.." && pwd)"
+if command -v cygpath >/dev/null 2>&1; then
+  test_bash_path="$(cygpath -aw "${BASH:-$(command -v bash)}")"
+  export ENGINEERING_RULES_TEST_BASH="$test_bash_path"
+fi
 want="${1:-all}"
 case "$want" in all|static|stacks|installer|demo|core|parity|portability|adoption|context) ;; *)
   echo "unknown test suite: ${want}" >&2

@@ -90,7 +90,7 @@ jobs:
         with:
           ruby-version: "3.3"
       - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt && rustup default stable
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake cppcheck clang-format
+      - run: sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 cmake cppcheck clang-format
       - name: Install hadolint and OpenTofu (pinned, checksum-verified)
         run: |
           set -euo pipefail
@@ -153,6 +153,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: maven
+          cache-dependency-path: tests/fixtures/java-maven/real/pom.xml
       - run: bash skills/engineering-rules/scripts/stack-gates.sh --root tests/fixtures/java-maven/real
         env:
           STACK_REQUIRE: deps,test,build
@@ -191,4 +193,39 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Install Cppcheck for Windows Git Bash
+        shell: pwsh
+        run: |
+          choco install cppcheck --version=2.19.0 --yes --no-progress
+          $installDir = Join-Path $env:ProgramFiles 'Cppcheck'
+          $cppcheckExe = Join-Path $installDir 'cppcheck.exe'
+          $stdCfg = Join-Path $installDir 'cfg\std.cfg'
+          if (-not (Test-Path -LiteralPath $cppcheckExe -PathType Leaf)) { throw "Cppcheck executable not found: $cppcheckExe" }
+          if (-not (Test-Path -LiteralPath $stdCfg -PathType Leaf)) { throw "Cppcheck configuration not found: $stdCfg" }
+          $env:PATH = "$installDir;$env:PATH"
+          $resolved = (Get-Command cppcheck.exe -ErrorAction Stop).Source
+          if ($resolved -ine $cppcheckExe) { throw "Unexpected Cppcheck selected: $resolved (expected $cppcheckExe)" }
+          $version = (& $cppcheckExe --version | Out-String).Trim()
+          Write-Host "Verified $resolved ($version) with $stdCfg"
+          if ($version -notmatch 'Cppcheck(\s+version)?\s+2\.19\.0') { throw "Expected Cppcheck 2.19.0, got: $version" }
+          $installDir >> $env:GITHUB_PATH
       - run: bash skills/engineering-rules/scripts/selftest.sh
+      - name: Run stack tests with the installed Cppcheck first on PATH
+        run: |
+          export PATH="/c/Program Files/Cppcheck:$PATH"
+          actual_cppcheck="$(cygpath -aw "$(command -v cppcheck)")"
+          expected_cppcheck='C:\Program Files\Cppcheck\cppcheck.exe'
+          if [[ "${actual_cppcheck,,}" != "${expected_cppcheck,,}" ]]; then
+            printf 'Unexpected cppcheck: %s (expected %s)\n' "$actual_cppcheck" "$expected_cppcheck" >&2
+            exit 1
+          fi
+          cppcheck --version | grep -F '2.19.0'
+          bash tests/run-all.sh stacks
+      - run: bash tests/run-all.sh installer
+      - run: bash tests/run-all.sh parity

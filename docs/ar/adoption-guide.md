@@ -50,12 +50,12 @@ bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile
 <div dir="ltr">
 
 ```bash
-bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update
 ```
 
 </div>
 
-الخيار `--update` يحدّث فقط ما تملكه المهارة (`.github/scripts/**` وملفات الـ workflow الخاصة بالبوابات). ويتذكر ما ثبّته في `.github/engineering-rules.manifest`: الملف الذي لم تلمسه يُحدَّث؛ والملف الذي عدّلته يبقى كما هو وتُكتب النسخة الجديدة بجانبه بامتداد `.new` لتقارن وتدمج. أما `AGENTS.md` والوثائق وCODEOWNERS والإعدادات فلا تُمَسّ أبدًا. وإذا اختلف `.github/tool-pins.env` عن تثبيتات النسخة الجديدة فيُخبَرك بذلك.
+الخيار `--update` يحدّث فقط ما تملكه المهارة (`.github/scripts/**` وملفات الـ workflow الخاصة بالبوابات). ويتذكر ما ثبّته في `.github/engineering-rules.manifest`: الملف الذي لم تلمسه يُحدَّث؛ والملف الذي عدّلته يبقى كما هو وتُكتب النسخة الجديدة بجانبه بامتداد `.new` لتقارن وتدمج. لا يستبدل المثبّت ملف `.new` موجودًا ومختلفًا. وإذا فشل نسخ ملف أثناء التحديث، يعيد الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق وCODEOWNERS والإعدادات فلا تُمَسّ أبدًا. وإذا اختلف `.github/tool-pins.env` عن تثبيتات النسخة الجديدة فيُخبَرك بذلك.
 
 ## حماية الفرع (إعداد وليس ملفًا)
 

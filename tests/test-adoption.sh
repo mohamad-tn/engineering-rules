@@ -48,7 +48,12 @@ fi
 if [[ "$rc" != 0 ]] && grep -q "LEGACY.md" /tmp/dc-all.out; then ok "DOCS_LINT_SCOPE=all does lint the old files"; else bad "scope all rc=$rc"; tail -n 8 /tmp/dc-all.out >&2; fi
 if command -v go >/dev/null 2>&1; then
   out="$(cd "$repo" && STACK_SKIP_GATES=audit bash .github/scripts/local-proof.sh --title "feat: add sub" 2>&1)"; rc=$?
-  if [[ "$rc" == 0 ]] && grep -q "| docs-check .*PASS" <<<"$out"; then ok "local-proof detects the master default branch"; else bad "legacy local-proof rc=$rc"; printf '%s\n' "$out" | tail -n 25 >&2; fi
+  if [[ "$rc" == 0 ]] && grep -q "| docs-check .*PASS" <<<"$out"; then ok "local-proof detects the master default branch"
+  elif grep -qiE 'gitleaks not installed|lychee is not available|pinned downloads support|could not be downloaded|no network' <<<"$out"; then
+    skipped "local-proof branch-detection integration (a pinned tool is unavailable on this platform)"
+  else
+    bad "legacy local-proof rc=$rc"; printf '%s\n' "$out" | tail -n 25 >&2
+  fi
 else
   skipped "local-proof branch-detection integration (Go fixture needs go)"
 fi

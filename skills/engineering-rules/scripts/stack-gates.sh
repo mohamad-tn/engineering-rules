@@ -13,8 +13,8 @@
 # Spring...), go, rust, ruby (Rails...). Monorepos: every project found runs.
 #
 # A gate is PASS, FAIL, SKIP (nothing to run), NOT RUN (a tool or the network
-# is missing) or WARN. The gates in STACK_REQUIRE must PASS: for them SKIP and
-# NOT RUN count as failures, so "nothing ran" never reads as green.
+# is missing) or WARN. The gates in STACK_REQUIRE must pass: for them SKIP,
+# NOT RUN and WARN count as failures, so an unmet requirement never reads green.
 #
 # Configuration (environment, or .github/engineering-rules.env):
 #   STACK_REQUIRE        gates that must pass         (default: deps,test,build)
@@ -262,7 +262,7 @@ verdict="$(awk -F'\t' -v require="$require" '
     }
     for (p in proj) for (g in need) {
       k = p "\t" g
-      if (!(k in st) || st[k] == "SKIP" || st[k] == "NOTRUN") {
+      if (!(k in st) || st[k] == "SKIP" || st[k] == "NOTRUN" || st[k] == "WARN") {
         split(p, pc, "\t")
         printf "REQUIRED\t%s\t%s\t%s\t%s\n", pc[1], pc[2], g, ((k in st) ? why[k] : "no gate result recorded")
         bad++
@@ -282,7 +282,7 @@ missing="$(grep -c '^REQUIRED' <<<"$verdict" || true)"
   awk -F'\t' '{ printf "| %s | `%s` | %s | %s | %s |\n", $1, $2, $3, ($4=="NOTRUN"?"NOT RUN":$4), $5 }' "${STACK_RESULTS}.rows"
   echo
   if ((missing > 0)); then
-    echo "Required gates that did not run (${require}):"
+    echo "Required gates that did not PASS (${require}):"
     grep '^REQUIRED' <<<"$verdict" | awk -F'\t' '{ printf "- %s `%s`: %s (%s)\n", $2, $3, $4, $5 }'
     echo
   fi

@@ -14,6 +14,7 @@ All notable changes to this project are recorded here. The format follows
 - Tightened feature-flag date and URL checks, aligned CI workflow permissions, and improved Pages/site metadata validation.
 - Clarified bilingual technology coverage and adoption guidance; corrected generated Arabic page title markup.
 - Rejected inaccessible stack/doctor roots and invalid project maps; required gates with no result now fail instead of passing silently.
+- Required stack gates now fail on `WARN`; optional `WARN` results remain advisory.
 - Kept Node lockfile conflicts within the nearest project and passed install paths as arguments, including apostrophes and lockless libraries.
 - Preserved Go tidy failures and rejected partial failed .NET audit results; CTest now fails when no tests run, and uv verifies its lock.
 - Classified recognized HTTP 429 and rate-limit responses from network-dependent gates as NOT RUN without rerunning a command override; required gates still fail when they cannot run.
@@ -21,6 +22,13 @@ All notable changes to this project are recorded here. The format follows
 - Brought the Arabic secret-rotation runbook up to date with incident response and history-scan limitations.
 - Disabled Git/Gitleaks color output for history scans and fail closed when a non-empty selected history is reported as zero commits scanned.
 - Disabled unused Go module caching in the installer-only CI job, which has no root module manifest.
+- Restore already-replaced files when a later atomic replacement fails during publish preparation, and test the rollback path with an injected failure.
+- When a gate is explicitly disabled, report `SKIP` even if its tool is unavailable; reserve `NOT RUN` for gates that were selected but could not execute.
+- Support Windows `Scripts` virtual environments in the Python engine; normalize parity-test paths and make Windows symlink, SDK, jq, and Expo test prerequisites report accurately.
+- Run Python-driven shell regressions with the invoking Git Bash on Windows, select Release explicitly for multi-config CMake/CTest, and make the Expo and Ruby Windows fixtures portable.
+- Pin Cppcheck 2.19 for Windows CI, invoke the executable from its installation directory, and verify the selected binary and `cfg/std.cfg`; retry transient Ubuntu package-repository failures.
+- Preserve managed files and the manifest if an installer update fails partway, refuse to overwrite a different `.new` file, and report stack-discovery failures in `doctor` instead of treating them as an empty stack.
+- Point Arabic upgrade instructions to the Arabic installer and document update-conflict and rollback behavior in both language editions.
 
 ## [1.1.1] - 2026-11-26
 

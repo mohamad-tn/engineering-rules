@@ -2,16 +2,16 @@
 # shellcheck shell=bash
 # Shared helpers for the stack engines. Source it; do not execute it.
 #
-# Every gate ends in one of five states, recorded in $STACK_RESULTS:
+# Every gate ends in one of six states, recorded in $STACK_RESULTS:
 #   PASS    the command ran and succeeded
 #   FAIL    the command ran and failed (or a policy was violated)
 #   SKIP    nothing to run (no script, no config); the reason is recorded
 #   NOTRUN  the gate applies but a tool or the network is missing
-#   WARN    advice only; never changes the exit status
+#   WARN    advice only; fails only when the gate is listed in STACK_REQUIRE
 #   NA      does not apply to this stack by nature (for example PHP has no
 #           build step); never counts as missing, even in strict mode
-# stack-gates.sh turns SKIP and NOTRUN into a failure for the gates listed in
-# STACK_REQUIRE, so "nothing ran" can never read as "all green".
+# stack-gates.sh turns SKIP, NOTRUN and WARN into failures for gates listed in
+# STACK_REQUIRE; NA remains non-applicable and never counts as missing.
 
 STACK_CUR_ENGINE="${STACK_CUR_ENGINE:-}"
 STACK_CUR_DIR="${STACK_CUR_DIR:-.}"
@@ -44,7 +44,12 @@ _override_run() {
 }
 
 skip() { _override_run "$1" && return 0; _record "$1" SKIP "$2"; _say "$1" "SKIP    ($2)"; }
-notrun() { _override_run "$1" && return 0; _record "$1" NOTRUN "$2"; _say "$1" "NOT RUN ($2)"; }
+notrun() {
+  _override_run "$1" && return 0
+  _selected "$1" || return 0
+  _record "$1" NOTRUN "$2"
+  _say "$1" "NOT RUN ($2)"
+}
 warn() { _record "$1" WARN "$2"; _say "$1" "WARN    ($2)"; }
 na() { _override_run "$1" && return 0; _record "$1" NA "$2"; _say "$1" "N/A     ($2)"; }
 pass() { _record "$1" PASS "${2:-ok}"; _say "$1" "PASS${2:+    ($2)}"; }

@@ -24,7 +24,7 @@ en, ar = root / "skills/engineering-rules", root / "skills/engineering-rules-ar"
 problems, checks = [], 0
 
 def files(base):
-    return sorted(str(p.relative_to(base)) for p in base.rglob("*") if p.is_file())
+    return sorted(p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file())
 
 def check(cond, msg):
     global checks

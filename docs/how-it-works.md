@@ -5,7 +5,7 @@
 | Piece | Where | Job |
 |---|---|---|
 | Rules file | `AGENTS.md` (from `templates/AGENTS.md`) | the one short file humans and AI assistants follow |
-| Core gates | `scripts/*.sh`, `scripts/*.mjs`, `templates/docs-check.*`, `templates/pr-size-check.sh` | fail a pull request for secrets, missing docs, hard-coded configuration, prerelease dependencies, expired feature flags, oversized changes |
+| Core gates | `scripts/*.sh`, `scripts/*.mjs`, `templates/docs-check.*`, `templates/pr-size-check.sh` | can fail a pull request when installed and required in the adopting project's CI; check secrets, missing docs, hard-coded configuration, prerelease dependencies, expired feature flags, oversized changes |
 | Stack gates | `scripts/stack-gates.sh`, `scripts/stacks/<engine>.sh` | detect the stacks and run install, format, lint, types, tests, build, audit for each |
 | Proof | `scripts/local-proof.sh` | run everything and print a block for the pull request |
 | CI | `templates/project-gates.yml`, `templates/stacks/*/ci.yml` | call the same scripts on GitHub Actions |
@@ -22,13 +22,15 @@ roadmap -> phase -> task (about one pull request, about 400 lines)
 
 ## Design decisions
 
-**Scripts, not a service.** A gate is a script with an exit code. That is why it runs in any CI
-and on a laptop, and why there is nothing to host, sign up for, or trust with your code.
+**Scripts, not a service.** A gate is a script with an exit code. It runs locally or on a compatible CI
+runner with its prerequisites. No product backend is required, but commands may download pinned tools,
+contact package registries or audit services, or make network requests through your project's own commands;
+hosted CI handles source and logs under its provider's terms.
 
-**One result vocabulary.** Every stack gate ends as PASS, FAIL, SKIP, NOT RUN or N/A.
-The runner turns SKIP and NOT RUN into a failure for the gates you require (`STACK_REQUIRE`),
-so a missing tool or a missing test suite cannot masquerade as success. N/A is reserved for things
-that do not exist in a stack (PHP has no build step).
+**One result vocabulary.** Every stack gate ends as PASS, FAIL, SKIP, NOT RUN, WARN or N/A.
+For gates in `STACK_REQUIRE`, SKIP, NOT RUN and WARN fail the run; N/A remains reserved for
+things that do not exist in a stack (PHP has no build step). A missing tool, missing test suite,
+or advisory result cannot masquerade as a passing required gate.
 
 **Auto-detection, explicit override.** Stacks are found from marker files (`package.json`, `go.mod`,
 `Cargo.toml`, `*.csproj`, `composer.json`, `pubspec.yaml`, `pyproject.toml`, `pom.xml`, `Gemfile`...).

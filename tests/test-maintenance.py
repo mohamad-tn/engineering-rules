@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for publish preparation and Arabic file synchronization."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,8 +10,8 @@ import tempfile
 SOURCE = Path(__file__).resolve().parents[1]
 
 
-def invoke(*args, success=True):
-    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+def invoke(*args, success=True, env=None):
+    result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
     if (result.returncode == 0) != success:
         raise AssertionError(f"unexpected status {result.returncode}: {args}\n{result.stdout}")
     return result.stdout
@@ -40,6 +41,34 @@ def publish_prep(base):
     }
     before = license_file.read_bytes(), readme.read_bytes(), (tools / "publish.json").read_bytes()
     invoke("bash", str(script), "--owner", "new-owner", "--year", "20x6", success=False)
+    assert before == (license_file.read_bytes(), readme.read_bytes(), (tools / "publish.json").read_bytes())
+
+    # A failure after one replacement must restore every destination already changed.
+    license_file.write_text("Copyright (c) __YEAR__ __AUTHOR__\n", encoding="utf-8")
+    readme.write_text("https://github.com/__GH_OWNER__/__GH_REPO__\n", encoding="utf-8")
+    before = license_file.read_bytes(), readme.read_bytes(), (tools / "publish.json").read_bytes()
+    fault_dir = base / "fault-injection"
+    fault_dir.mkdir()
+    (fault_dir / "sitecustomize.py").write_text(
+        "import os\n"
+        "_replace = os.replace\n"
+        "_calls = 0\n"
+        "def fail_second_replace(source, destination):\n"
+        "    global _calls\n"
+        "    _calls += 1\n"
+        "    if _calls == 2:\n"
+        "        raise OSError('injected os.replace failure')\n"
+        "    return _replace(source, destination)\n"
+        "os.replace = fail_second_replace\n",
+        encoding="utf-8",
+    )
+    fault_env = os.environ.copy()
+    fault_env["PYTHONPATH"] = str(fault_dir) + os.pathsep + fault_env.get("PYTHONPATH", "")
+    failure_output = invoke(
+        "bash", str(script), "--owner", "rollback-owner", "--repo", "rollback-demo",
+        "--author", "Rollback Check", "--year", "2028", success=False, env=fault_env
+    )
+    assert "previous files restored" in failure_output
     assert before == (license_file.read_bytes(), readme.read_bytes(), (tools / "publish.json").read_bytes())
 
 
@@ -88,7 +117,7 @@ def main():
         base = Path(tmp)
         publish_prep(base)
         sync_ar(base)
-    print("publish-prep quoting/JSON/metadata validation and sync-ar staged safety checks passed")
+    print("publish-prep validation/rollback and sync-ar staged safety checks passed")
 
 
 if __name__ == "__main__":

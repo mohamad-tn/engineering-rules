@@ -55,7 +55,8 @@ bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
 
 `--update` refreshes only what the skill owns (`.github/scripts/**` and the gate workflows). It remembers what it installed in
 `.github/engineering-rules.manifest`: a file you did not touch is updated; a file you edited is kept and the new version is written
-next to it as `.new`, so you can compare and merge. `AGENTS.md`, docs, CODEOWNERS and configs are never touched. If `.github/tool-pins.env`
+next to it as `.new`, so you can compare and merge. A different existing `.new` is never overwritten. If copying an update fails, the
+installer restores the managed files and manifest. `AGENTS.md`, docs, CODEOWNERS and configs are never touched. If `.github/tool-pins.env`
 differs from the new version's pins, you are told.
 
 ## Branch protection (a setting, not a file)

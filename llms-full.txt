@@ -240,7 +240,7 @@ Run by `scripts/stack-gates.sh`, one engine per stack. See [`stacks/README.md`](
 | S1 | A clean, locked install works; lockfiles are committed | Stack | `deps` gate (all engines) | Enforced |
 | S2 | Tests pass | Stack | `test` gate | Enforced |
 | S3 | The production build succeeds | Stack | `build` gate | Enforced |
-| S4 | A gate that did not run is never a pass: required gates fail on SKIP and NOT RUN | Stack | `STACK_REQUIRE` policy in `stack-gates.sh` | Enforced |
+| S4 | Required gates fail on SKIP, NOT RUN and WARN; N/A remains non-applicable | Stack | `STACK_REQUIRE` policy in `stack-gates.sh` | Enforced |
 | S5 | Formatting, lint and type checks pass | Stack | `format`, `lint`, `types` gates | Enforced in profile `strict`; otherwise listed in `STACK_REQUIRE` |
 | S6 | No known-vulnerable runtime dependency | Stack | `audit` gate (npm, pnpm, yarn, composer, dotnet; cargo-audit, pip-audit, govulncheck, bundler-audit and OWASP when installed) | Enforced in `strict`; NOT RUN when the tool is missing |
 | S7 | Client bundle contains no private backend host | Stack (Next.js, web) | `bundle-scan` gate | Enforced when `API_BASE_URL` is set |
@@ -297,11 +297,11 @@ one repository each get their own run.
 | SKIP | nothing to run (no script, no config) |
 | NOT RUN | applies, but a tool or network service is unavailable or rate-limited |
 | N/A | does not apply to this stack (PHP has no build step) |
-| WARN | advice only |
+| WARN | advisory by default; fails if explicitly required |
 
 **Required gates.** `STACK_REQUIRE` (default `deps,test,build`) lists the gates that must
-PASS. For those, SKIP and NOT RUN count as a failure: "nothing ran" never looks green. A
-project with no tests fails `test` until it has some. Profiles change the list:
+PASS. For those, SKIP, NOT RUN and WARN count as a failure; N/A remains non-applicable. "Nothing
+ran" never looks green. A project with no tests fails `test` until it has some. Profiles change the list:
 `lite` requires `deps,test`; `strict` adds `format,lint,types,audit`.
 
 For network-dependent gates, recognized HTTP 429 and rate-limit responses are recorded as

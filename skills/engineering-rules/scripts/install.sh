@@ -132,8 +132,75 @@ if [[ "$update" == "1" ]]; then
     ensure_safe_target_path "$rel"
     ensure_safe_target_path "${rel}.new"
   done < <(managed_pairs)
+  backup_dir="$(mktemp -d)"
+  backup_paths="${backup_dir}/paths"
+  plan="${backup_dir}/plan"
+  : >"$backup_paths"
+  update_started=0
+  # This callback is invoked indirectly by the EXIT trap below.
+  # shellcheck disable=SC2317
+  cleanup_update() {
+    local rc=$? rel dest rollback_failed=0
+    trap - EXIT
+    set +e
+    if ((rc != 0 && update_started)); then
+      while IFS= read -r rel; do
+        [[ -n "$rel" ]] || continue
+        dest="${target}/${rel}"
+        if [[ -f "${backup_dir}/original/${rel}" ]]; then
+          mkdir -p "$(dirname "$dest")" && cp -p "${backup_dir}/original/${rel}" "$dest" || rollback_failed=1
+        elif [[ -f "${backup_dir}/absent/${rel}" ]]; then
+          rm -f -- "$dest" || rollback_failed=1
+        fi
+      done <"$backup_paths"
+      if ((rollback_failed)); then
+        echo "update failed and rollback was incomplete; restore remaining files from ${backup_dir}/original" >&2
+      else
+        echo "update failed; the previous managed files and manifest were restored" >&2
+      fi
+    fi
+    if ((rollback_failed == 0)); then rm -rf "$backup_dir"; fi
+    exit "$rc"
+  }
+  trap cleanup_update EXIT
+  managed_pairs >"$plan"
+  # Refuse to overwrite a previously saved .new file when this update would need
+  # to save a different version of a user-edited managed file.
+  while IFS=$'\t' read -r src rel; do
+    dest="${target}/${rel}"
+    [[ -e "$dest" ]] || continue
+    [[ -f "$dest" ]] || { echo "managed destination is not a regular file: ${rel}" >&2; exit 2; }
+    new_hash="$(sha_of "$src")"
+    rec="$(awk -v p="$rel" '$2 == p { print $1 }' "$mpath")"
+    cur="$(sha_of "$dest")"
+    if [[ "$cur" != "$new_hash" && ( -z "$rec" || "$cur" != "$rec" ) && -e "${dest}.new" ]]; then
+      if [[ ! -f "${dest}.new" ]] || [[ "$(sha_of "${dest}.new")" != "$new_hash" ]]; then
+        echo "refusing to overwrite existing update candidate: ${rel}.new (review or move it before retrying)" >&2
+        exit 2
+      fi
+    fi
+  done <"$plan"
+  snapshot_path() {
+    local rel="$1" full="${target}/$1"
+    grep -Fxq -- "$rel" "$backup_paths" && return 0
+    printf '%s\n' "$rel" >>"$backup_paths"
+    if [[ -e "$full" ]]; then
+      [[ -f "$full" ]] || { echo "cannot back up non-file update path: ${rel}" >&2; return 1; }
+      mkdir -p "${backup_dir}/original/$(dirname "$rel")"
+      cp -p "$full" "${backup_dir}/original/${rel}"
+    else
+      mkdir -p "${backup_dir}/absent/$(dirname "$rel")"
+      : >"${backup_dir}/absent/${rel}"
+    fi
+  }
+  while IFS=$'\t' read -r src rel; do
+    snapshot_path "$rel"
+    snapshot_path "${rel}.new"
+  done <"$plan"
+  snapshot_path "$manifest_rel"
+  update_started=1
   updated=0 conflicts=0 added=0 same=0
-  newm="$(mktemp)"
+  newm="${backup_dir}/manifest.new"
   printf '# engineering-rules %s\n' "$version" >"$newm"
   while IFS=$'\t' read -r src rel; do
     dest="${target}/${rel}"
@@ -150,11 +217,11 @@ if [[ "$update" == "1" ]]; then
       if ((! dry)); then cp "$src" "$dest"; [[ "$rel" == *.sh ]] && chmod +x "$dest"; fi
       echo "  updated   ${rel}"; updated=$((updated + 1)); printf '%s  %s\n' "$new_hash" "$rel" >>"$newm"
     else
-      if ((! dry)); then cp "$src" "${dest}.new"; fi
+      if ((! dry)) && [[ ! -f "${dest}.new" ]]; then cp "$src" "${dest}.new"; fi
       echo "  CONFLICT  ${rel} (you changed it; the new version is in ${rel}.new)"; conflicts=$((conflicts + 1))
       [[ -n "$rec" ]] && printf '%s  %s\n' "$rec" "$rel" >>"$newm"
     fi
-  done < <(managed_pairs)
+  done <"$plan"
   while IFS= read -r line; do
     p="${line#*  }"
     [[ "$line" == \#* ]] && continue
