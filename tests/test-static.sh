@@ -127,6 +127,10 @@ for directory, package, pin in (
         if "a === 24 && (b > 22 || (b === 22 && c >= 3))" not in helper or 're2.node' not in helper or "ci --ignore-scripts" not in helper or "exec node" not in helper or __import__("re").search(r"^\s*exec npm ", helper, __import__("re").M):
             print("locked Renovate helper must enforce Node 24.22.3+, verify native RE2, disable npm lifecycle scripts, and run the locked bin directly")
             bad += 1
+preset = json.loads(Path("skills/engineering-rules/templates/renovate-preset.json").read_text(encoding="utf-8"))
+if preset.get("dependencyDashboard") != {"enabled": True}:
+    print("Renovate preset must use the current dependencyDashboard object schema")
+    bad += 1
 release = yaml.safe_load(Path(".github/workflows/release.yml").read_text(encoding="utf-8")) or {}
 publish = (release.get("jobs") or {}).get("publish") or {}
 permissions = publish.get("permissions") or {}

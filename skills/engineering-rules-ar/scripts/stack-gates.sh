@@ -94,6 +94,8 @@ detect() {
   local f dir base prefix excluded
   local raw=()
   while IFS= read -r f; do
+    # Locked helper manifests are implementation details, not adopted projects.
+    [[ "$f" == .github/scripts/npm-tooling/* ]] && continue
     [[ "$f" =~ $vendored ]] && continue
     if [[ "${STACK_INCLUDE_SAMPLES:-0}" != "1" && "$f" =~ $samples ]]; then continue; fi
     excluded=0

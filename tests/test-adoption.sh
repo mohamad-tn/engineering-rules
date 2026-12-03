@@ -98,6 +98,14 @@ else
   bad "zero-commit scan was not rejected (rc=$mock_rc)"; tail -n 8 <<<"$mock_out" >&2
 fi
 
+echo "== internal tooling manifests are not application stacks"
+tooling_repo="$(mktemp -d)"
+mkdir -p "$tooling_repo/.github/scripts/npm-tooling/renovate"
+printf '{"name":"locked-tool","dependencies":{"renovate":"45.14.1"}}\n' >"$tooling_repo/.github/scripts/npm-tooling/renovate/package.json"
+detected="$(bash "${SKILL}/scripts/stack-gates.sh" --root "$tooling_repo" --list 2>&1)"; detect_rc=$?
+if [[ "$detect_rc" == 3 ]] && grep -q "no supported stack found" <<<"$detected"; then ok "internal locked npm tooling is not detected as a Node project"; else bad "internal npm tooling was detected as a project"; printf '%s\n' "$detected" >&2; fi
+rm -rf "$tooling_repo"
+
 echo "== machine-readable output for agents"
 dir="$(fixture_copy node/bad)"
 json="$(STACK_ONLY=lint,test STACK_CMD_LINT=true STACK_CMD_TEST=false STACK_REQUIRE=test bash "${SKILL}/scripts/stack-gates.sh" --root "$dir" --json 2>/dev/null)"; json_rc=$?
