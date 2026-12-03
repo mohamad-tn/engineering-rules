@@ -239,7 +239,7 @@ e2e_edition() { # <install script> <label>
   elif grep -q "NOT RUN" <<<"$out" && grep -q "gitleaks\|network" <<<"$out"; then
     skipped "${label}: local-proof end to end (a tool could not be downloaded: no network)"
   else
-    bad "${label}: local-proof end to end rc=$rc"; printf '%s\n' "$out" | head -n 20 >&2
+    bad "${label}: local-proof end to end rc=$rc"; printf '%s\n' "$out" >&2
   fi
 }
 
