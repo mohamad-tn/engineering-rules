@@ -37,12 +37,37 @@ or advisory result cannot masquerade as a passing required gate.
 You can list projects explicitly in `.github/engineering-rules.stacks` and replace any gate's command with
 `STACK_CMD_<GATE>`.
 
-**Pinned, verified tools.** Tools the gates download (gitleaks, lychee, linters run through npx) are pinned
-in `.github/tool-pins.env`; downloaded binaries are verified against a SHA-256 before they run.
+**Pinned, verified tools.** Downloaded binaries such as gitleaks and lychee are pinned in
+`.github/tool-pins.env` and verified against SHA-256 before they run. npm quality tools have separate
+exact-version manifests and lockfiles; the helper runs `npm ci` into a user cache, keyed by lockfile
+and runtime, and serializes concurrent installs. Renovate 45.14.1 requires Node.js 24.22.3 or newer within the 24.x major line; its locked RE2 engine is built explicitly to avoid degraded regex validation.
 GitHub Actions in the templates are pinned to commit SHAs.
 
 **Secrets are rotated, never ignored.** The secret scan reads the full git history, redacts its output,
 and refuses a `.gitleaksignore` file.
+
+## Verifying release assets
+
+The release workflow creates an attestation for each ZIP archive and `SHA256SUMS` before publishing
+them. Download all three assets from the GitHub Release into one directory, then verify the
+attestation with an up-to-date GitHub CLI:
+
+```bash
+gh attestation verify engineering-rules-X.Y.Z.zip --repo mohamad-tn/engineering-rules
+gh attestation verify engineering-rules-ar-X.Y.Z.zip --repo mohamad-tn/engineering-rules
+gh attestation verify SHA256SUMS --repo mohamad-tn/engineering-rules
+```
+
+Replace `X.Y.Z` with the release version. Check archive integrity too:
+
+```bash
+sha256sum -c SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+```
+
+The attestation links the files to GitHub Actions provenance and the declared repository. A valid
+attestation and matching checksum do not establish that the source is safe, correct, or free of
+vulnerabilities; review the source commit and release notes as well.
 
 **Exceptions are visible.** `no-docs-needed` and `pr-size-reason` are labels with a written reason in the
 pull request; the reviewer accepts or rejects them.

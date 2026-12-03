@@ -95,6 +95,64 @@ for f in glob.glob("skills/engineering-rules/templates/stacks/*/ci.yml") + glob.
         if (data.get("permissions") or {}).get("pull-requests") != "read":
             print("YAML permissions", f, "must grant pull-requests: read for paths-filter")
             bad += 1
+pins = {}
+for line in Path("skills/engineering-rules/templates/tool-pins.env").read_text(encoding="utf-8").splitlines():
+    if "=" in line and not line.lstrip().startswith("#"):
+        key, value = line.split("=", 1)
+        pins[key] = value.strip().strip('"')
+for directory, package, pin in (
+    ("markdownlint", "markdownlint-cli2", "MARKDOWNLINT_CLI2_VERSION"),
+    ("renovate", "renovate", "RENOVATE_VERSION"),
+):
+    base = Path("skills/engineering-rules/scripts/npm-tooling") / directory
+    manifest = json.loads((base / "package.json").read_text(encoding="utf-8"))
+    lock = json.loads((base / "package-lock.json").read_text(encoding="utf-8"))
+    exact = manifest["dependencies"].get(package)
+    if exact != pins.get(pin) or lock.get("lockfileVersion") != 3 or lock.get("packages", {}).get("", {}).get("dependencies") != {package: exact}:
+        print("npm lock/pin mismatch", directory, exact, pins.get(pin))
+        bad += 1
+    for path, item in lock.get("packages", {}).items():
+        if path and (not item.get("resolved") or not item.get("integrity")):
+            print("npm lock entry lacks registry URL or integrity", directory, path)
+            bad += 1
+    if directory == "renovate":
+        re2 = lock.get("packages", {}).get("node_modules/re2", {})
+        helper = Path("skills/engineering-rules/scripts/ensure-npm-tool.sh").read_text(encoding="utf-8")
+        if re2.get("version") != "1.27.2" or re2.get("engines", {}).get("node") != "^22.22.2 || ^24.15.0 || >=26.0.0":
+            print("Renovate lock must pin RE2 1.27.2 with its supported runtime", re2.get("version"), re2.get("engines"))
+            bad += 1
+        if manifest.get("engines", {}).get("node") != "^24.22.3":
+            print("Renovate tool manifest must declare the actual Node 24.22.3 minimum", manifest.get("engines"))
+            bad += 1
+        if "a === 24 && (b > 22 || (b === 22 && c >= 3))" not in helper or 're2.node' not in helper or "ci --ignore-scripts" not in helper or "exec node" not in helper or __import__("re").search(r"^\s*exec npm ", helper, __import__("re").M):
+            print("locked Renovate helper must enforce Node 24.22.3+, verify native RE2, disable npm lifecycle scripts, and run the locked bin directly")
+            bad += 1
+release = yaml.safe_load(Path(".github/workflows/release.yml").read_text(encoding="utf-8")) or {}
+publish = (release.get("jobs") or {}).get("publish") or {}
+permissions = publish.get("permissions") or {}
+if permissions != {"contents": "write", "id-token": "write", "attestations": "write", "artifact-metadata": "write"}:
+    print("release publish permissions are not the expected minimal attestation/release set", permissions)
+    bad += 1
+steps = publish.get("steps") or []
+attest_indexes = [i for i, step in enumerate(steps) if str(step.get("uses", "")).startswith("actions/attest@")]
+build_indexes = [i for i, step in enumerate(steps) if step.get("name") == "Build and verify archives"]
+release_indexes = [i for i, step in enumerate(steps) if step.get("name") == "Create the release"]
+if len(attest_indexes) != 1 or len(build_indexes) != 1 or len(release_indexes) != 1:
+    print("release workflow must have one build, one attestation, and one publish step")
+    bad += 1
+else:
+    i = attest_indexes[0]
+    action = str(steps[i].get("uses", ""))
+    subject = str((steps[i].get("with") or {}).get("subject-path", ""))
+    if not __import__("re").fullmatch(r"actions/attest@[0-9a-f]{40}", action):
+        print("release attestation action is not pinned to a full commit SHA", action)
+        bad += 1
+    if not all(path in subject.split() for path in ("dist/*.zip", "dist/SHA256SUMS")):
+        print("release attestation subjects must include archives and SHA256SUMS", subject)
+        bad += 1
+    if not build_indexes[0] < i < release_indexes[0]:
+        print("release assets must be built, attested, and only then published")
+        bad += 1
 sys.exit(1 if bad else 0)
 PY
 
@@ -116,9 +174,9 @@ if [[ -n "$AL" ]]; then
 else skipped "actionlint (not installed)"; fi
 
 echo "== markdown and links"
-if command -v npx >/dev/null && [[ -f skills/engineering-rules/templates/markdownlint.jsonc ]]; then
-  if npx --yes markdownlint-cli2@0.23.3 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint"; else bad "markdownlint"; tail -n 25 /tmp/mdlint.out >&2; fi
-else skipped "markdownlint (npx not available)"; fi
+if command -v node >/dev/null && command -v npm >/dev/null && [[ -f skills/engineering-rules/templates/markdownlint.jsonc ]]; then
+  if MARKDOWNLINT_CLI2_VERSION=0.23.3 bash skills/engineering-rules/scripts/ensure-npm-tool.sh markdownlint-cli2 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint (npm ci lockfile)"; else bad "markdownlint (npm ci lockfile)"; tail -n 25 /tmp/mdlint.out >&2; fi
+else skipped "markdownlint (Node.js/npm not available)"; fi
 LY="$(command -v lychee || find "${HOME}/.cache/engineering-rules-skill/tools" -name lychee -type f 2>/dev/null | head -n 1 || true)"
 if [[ -n "$LY" ]]; then
   if "$LY" --version >/tmp/lychee-version.out 2>&1; then

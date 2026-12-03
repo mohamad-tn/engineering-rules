@@ -35,9 +35,38 @@ roadmap -> phase -> task (about one pull request, about 400 lines)
 
 **اكتشاف تلقائي مع تجاوز صريح.** تُكتشف التقنيات من ملفات الدلالة (`package.json` و`go.mod` و`Cargo.toml` و`*.csproj` و`composer.json` و`pubspec.yaml` و`pyproject.toml` و`pom.xml` و`Gemfile`...). ويمكنك سرد المشاريع صراحة في `.github/engineering-rules.stacks` واستبدال أمر أي بوابة بـ `STACK_CMD_<GATE>`.
 
-**أدوات مثبّتة ومتحقَّق منها.** الأدوات التي تنزّلها البوابات (`gitleaks` و`lychee` ومدققات تعمل عبر `npx`) مثبّتة في `.github/tool-pins.env`؛ والملفات التنفيذية المنزَّلة يُتحقق من SHA-256 لها قبل أن تعمل. وإجراءات GitHub Actions في القوالب مثبّتة على commit SHA.
+**أدوات مثبّتة ومتحقَّق منها.** الأدوات الثنائية المنزّلة مثل `gitleaks` و`lychee` مثبتة في `.github/tool-pins.env` ويُتحقق من SHA-256 لها قبل التشغيل. أما أدوات npm فلها ملفات manifest وlock مستقلة بإصدارات دقيقة؛ ويستخدم المساعد `npm ci` إلى كاش المستخدم مفهرس بملف القفل وruntime، مع تسلسل عمليات التثبيت المتزامنة. ويتطلب Renovate 45.14.1 وجود Node.js 24.22.3 أو أحدث ضمن السلسلة الرئيسية 24؛ كما يُبنى محرك RE2 المثبت وحده لتجنب تراجع التحقق النمطي. وإجراءات GitHub Actions في القوالب مثبتة على commit SHA.
 
 **الأسرار تُغيَّر ولا تُتجاهل.** فحص الأسرار يقرأ كل تاريخ Git، ويخفي قيم مخرجاته، ويرفض ملف `.gitleaksignore`.
+
+## التحقق من ملفات الإصدار
+
+ينشئ سير إصدار GitHub إثباتًا لكل أرشيف ZIP ولملف `SHA256SUMS` قبل النشر. نزّل الملفات الثلاثة
+من صفحة الإصدار إلى مجلد واحد، ثم تحقّق من الإثبات باستخدام إصدار حديث من GitHub CLI:
+
+<div dir="ltr">
+
+```bash
+gh attestation verify engineering-rules-X.Y.Z.zip --repo mohamad-tn/engineering-rules
+gh attestation verify engineering-rules-ar-X.Y.Z.zip --repo mohamad-tn/engineering-rules
+gh attestation verify SHA256SUMS --repo mohamad-tn/engineering-rules
+```
+
+</div>
+
+استبدل `X.Y.Z` برقم الإصدار. وافحص سلامة الأرشيفين أيضًا:
+
+<div dir="ltr">
+
+```bash
+sha256sum -c SHA256SUMS
+shasum -a 256 -c SHA256SUMS
+```
+
+</div>
+
+يربط الإثبات الملفات بمعلومات البناء الصادرة من GitHub Actions وبالمستودع المحدد. لكنه، حتى مع
+تطابق البصمات، لا يثبت أن المصدر آمن أو صحيح أو خالٍ من الثغرات؛ راجع commit المصدر وملاحظات الإصدار.
 
 **الاستثناءات ظاهرة.** `no-docs-needed` و`pr-size-reason` وسمان مع سبب مكتوب في الطلب؛ والمراجع يقبل أو يرفض.
 

@@ -14,6 +14,7 @@ repo="$(mktemp -d)"
 printf '# Old docs\n\n### skipped a heading level\n\n```\nno language on this fence\n```\n' >"$repo/LEGACY.md"
 printf '# Project\n' >"$repo/README.md"
 cp -a "${FIXTURES}/go/good/." "$repo/"
+printf '\nnode_modules/\n' >>"$repo/.gitignore"
 git -C "$repo" init -q -b master
 commit "$repo" "legacy state"
 bash "$INSTALL" --target "$repo" --stack go --profile standard --org acme --project shop >/dev/null 2>&1
