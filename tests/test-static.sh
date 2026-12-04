@@ -179,7 +179,7 @@ else skipped "actionlint (not installed)"; fi
 
 echo "== markdown and links"
 if command -v node >/dev/null && command -v npm >/dev/null && [[ -f skills/engineering-rules/templates/markdownlint.jsonc ]]; then
-  if MARKDOWNLINT_CLI2_VERSION=0.23.3 bash skills/engineering-rules/scripts/ensure-npm-tool.sh markdownlint-cli2 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint (npm ci lockfile)"; else bad "markdownlint (npm ci lockfile)"; tail -n 25 /tmp/mdlint.out >&2; fi
+  if MARKDOWNLINT_CLI2_VERSION=0.24.2 bash skills/engineering-rules/scripts/ensure-npm-tool.sh markdownlint-cli2 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint (npm ci lockfile)"; else bad "markdownlint (npm ci lockfile)"; tail -n 25 /tmp/mdlint.out >&2; fi
 else skipped "markdownlint (Node.js/npm not available)"; fi
 LY="$(command -v lychee || find "${HOME}/.cache/engineering-rules-skill/tools" -name lychee -type f 2>/dev/null | head -n 1 || true)"
 if [[ -n "$LY" ]]; then
