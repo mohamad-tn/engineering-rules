@@ -25,7 +25,7 @@ case "$requested" in
     package_dir_name=renovate
     package_name=renovate
     pin_name=RENOVATE_VERSION
-    minimum="Node.js 24.22.3+ in the Node 24.x major line (Renovate 45.14.1 and locked RE2)"
+    minimum="Node.js 24.22.3+ in the Node 24.x major line (Renovate 45.14.2 and locked RE2)"
     ;;
   *) echo "engineering-rules: unsupported locked npm tool: ${requested}" >&2; exit 2 ;;
 esac

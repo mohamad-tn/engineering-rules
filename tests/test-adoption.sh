@@ -101,7 +101,7 @@ fi
 echo "== internal tooling manifests are not application stacks"
 tooling_repo="$(mktemp -d)"
 mkdir -p "$tooling_repo/.github/scripts/npm-tooling/renovate"
-printf '{"name":"locked-tool","dependencies":{"renovate":"45.14.1"}}\n' >"$tooling_repo/.github/scripts/npm-tooling/renovate/package.json"
+printf '{"name":"locked-tool","dependencies":{"renovate":"45.14.2"}}\n' >"$tooling_repo/.github/scripts/npm-tooling/renovate/package.json"
 detected="$(bash "${SKILL}/scripts/stack-gates.sh" --root "$tooling_repo" --list 2>&1)"; detect_rc=$?
 if [[ "$detect_rc" == 3 ]] && grep -q "no supported stack found" <<<"$detected"; then ok "internal locked npm tooling is not detected as a Node project"; else bad "internal npm tooling was detected as a project"; printf '%s\n' "$detected" >&2; fi
 rm -rf "$tooling_repo"
