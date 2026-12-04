@@ -4,7 +4,7 @@
 # Env (usually from .github/tool-pins.env):
 #   RENOVATE_PRESET       preset string renovate.json must extend (optional check)
 #   RENOVATE_PRESET_FILE  preset file inside this repo to validate too (optional)
-#   RENOVATE_VERSION      pin for the validator; required unless it is installed
+#   RENOVATE_VERSION      exact version in npm-tooling/renovate/package-lock.json
 set -euo pipefail
 
 # This script needs bash 4 or newer. macOS ships bash 3.2: use a newer one if it is installed.
@@ -41,10 +41,10 @@ if [[ -n "${RENOVATE_PRESET_FILE:-}" && -f "${repo}/${RENOVATE_PRESET_FILE}" ]];
   files+=("${RENOVATE_PRESET_FILE}")
 fi
 
-if command -v renovate-config-validator >/dev/null 2>&1; then
-  validator=(renovate-config-validator)
-else
-  : "${RENOVATE_VERSION:?renovate-config-validator is not installed: pin RENOVATE_VERSION in .github/tool-pins.env}"
-  validator=(npx --yes --package "renovate@${RENOVATE_VERSION}" renovate-config-validator)
+ensure_npm_tool="${_er_dir}/ensure-npm-tool.sh"
+[[ -f "$ensure_npm_tool" ]] || ensure_npm_tool="${_er_dir}/../scripts/ensure-npm-tool.sh"
+if [[ ! -x "$ensure_npm_tool" || -z "${RENOVATE_VERSION:-}" ]]; then
+  echo "::error::locked Renovate helper or RENOVATE_VERSION is missing; rerun the engineering-rules installer with --update" >&2
+  exit 2
 fi
-(cd "$repo" && "${validator[@]}" --strict --no-global "${files[@]}")
+(cd "$repo" && "$ensure_npm_tool" renovate-config-validator --strict --no-global "${files[@]}")

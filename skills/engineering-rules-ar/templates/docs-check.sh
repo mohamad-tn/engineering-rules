@@ -4,8 +4,8 @@
 # Usage: docs-check.sh [repo dir]   (default: current directory)
 #
 # Pull-request context (optional): BASE_SHA, HEAD_SHA, PR_LABELS_JSON, PR_TITLE.
-# Tools are pinned in .github/tool-pins.env:
-#   MARKDOWNLINT_CLI2_VERSION   (run through npx unless already installed)
+# Tools are pinned in .github/tool-pins.env and locked in scripts/npm-tooling:
+#   MARKDOWNLINT_CLI2_VERSION
 #   LYCHEE_VERSION, LYCHEE_SHA256 (or lychee already on PATH)
 # Other env: DOCS_LINT_SCOPE (changed | all), DOCS_LINT_CONFIG, DOCS_LINT_IGNORE (space-separated globs that are
 # neither linted nor link-checked, for example files copied from another repo).
@@ -34,11 +34,13 @@ pins="${TOOL_PINS_FILE:-${repo}/.github/tool-pins.env}"
 er_load_env "$pins"
 profile="${ENGINEERING_RULES_ENV:-${repo}/.github/engineering-rules.env}"
 er_load_env "$profile"
-# docs-check.mjs sits next to this script. ensure-tool.sh is found next to it
-# too (after copying both into .github/scripts/) or in ../scripts/ (this package).
+# docs-check.mjs sits next to this script. Helpers are found next to it
+# (after copying into .github/scripts/) or in ../scripts/ (this package).
 mjs="${DOCS_CHECK_MJS:-${here}/docs-check.mjs}"
 ensure_tool="${here}/ensure-tool.sh"
 [[ -f "$ensure_tool" ]] || ensure_tool="${here}/../scripts/ensure-tool.sh"
+ensure_npm_tool="${here}/ensure-npm-tool.sh"
+[[ -f "$ensure_npm_tool" ]] || ensure_npm_tool="${here}/../scripts/ensure-npm-tool.sh"
 status=0
 
 echo "== required docs, docs map, changelog"
@@ -74,14 +76,10 @@ if [[ "${SKIP_MD_LINT:-0}" == "1" ]]; then
 elif ((${#md_targets[@]} == 0)); then
   echo "no markdown files changed (scope: ${scope}): nothing to lint"
 else
-  if [[ -x "${repo}/node_modules/.bin/markdownlint-cli2" ]]; then
-    lint=("${repo}/node_modules/.bin/markdownlint-cli2")
-  elif command -v markdownlint-cli2 >/dev/null 2>&1; then
-    lint=(markdownlint-cli2)
-  elif [[ -n "${MARKDOWNLINT_CLI2_VERSION:-}" ]]; then
-    lint=(npx --yes "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}")
+  if [[ -x "$ensure_npm_tool" && -n "${MARKDOWNLINT_CLI2_VERSION:-}" ]]; then
+    lint=("$ensure_npm_tool" markdownlint-cli2)
   else
-    echo "::error::markdownlint-cli2 is not installed and MARKDOWNLINT_CLI2_VERSION is not pinned in .github/tool-pins.env" >&2
+    echo "::error::locked markdownlint helper or MARKDOWNLINT_CLI2_VERSION is missing; rerun the engineering-rules installer with --update" >&2
     lint=()
     status=1
   fi

@@ -31,7 +31,10 @@ out="$(bash "$INSTALL" --target "$repo" --org acme --project shop --owner jane 2
 [[ "$rc" == 0 ]] && ok "install into a Go repository" || { bad "install rc=$rc"; echo "$out" >&2; }
 for f in AGENTS.md CLAUDE.md .cursor/rules/engineering-rules.mdc .github/copilot-instructions.md GEMINI.md \
   .github/workflows/project-gates.yml .github/workflows/stack-go.yml .github/CODEOWNERS .gitleaks.toml \
-  .github/engineering-rules.env .github/scripts/stack-gates.sh .github/scripts/stacks/go.sh docs/docs-map.yml; do
+  .github/engineering-rules.env .github/scripts/stack-gates.sh .github/scripts/ensure-npm-tool.sh \
+  .github/scripts/npm-tooling/markdownlint/package.json .github/scripts/npm-tooling/markdownlint/package-lock.json \
+  .github/scripts/npm-tooling/renovate/package.json .github/scripts/npm-tooling/renovate/package-lock.json \
+  .github/scripts/stacks/go.sh docs/docs-map.yml; do
   [[ -e "$repo/$f" ]] && ok "installed ${f}" || bad "missing ${f}"
 done
 [[ ! -e "$repo/.github/workflows/stack-node.yml" ]] && ok "only the detected stack workflow is installed" || bad "unexpected node workflow"
@@ -88,12 +91,18 @@ bash "$INSTALL" --target "$upd" --stack go --org acme --project shop --owner jan
 [[ -f "$upd/.github/engineering-rules.manifest" ]] && grep -q ".github/scripts/stack-gates.sh" "$upd/.github/engineering-rules.manifest" && ok "install records a manifest of the files it owns" || bad "manifest"
 newskill="$(mktemp -d)"
 cp -a "${SKILL}/." "$newskill/"
+# Simulate an older adopted install that lacks the new locked npm toolchain.
+rm -f "$upd/.github/scripts/ensure-npm-tool.sh"
+rm -rf "$upd/.github/scripts/npm-tooling"
 echo "# v2 change" >>"$newskill/scripts/policy-gates.mjs"
 echo "# v2 change" >>"$newskill/scripts/stacks/go.sh"
 echo "# my own tweak" >>"$upd/.github/scripts/stacks/go.sh"
 echo "# my own rules" >>"$upd/AGENTS.md"
 out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update 2>&1)"; rc=$?
 [[ "$rc" == 0 ]] && grep -q "v2 change" "$upd/.github/scripts/policy-gates.mjs" && ok "update refreshes a script you did not touch" || { bad "update refresh rc=$rc"; echo "$out" | tail -n 8 >&2; }
+for f in ensure-npm-tool.sh npm-tooling/markdownlint/package.json npm-tooling/markdownlint/package-lock.json npm-tooling/renovate/package.json npm-tooling/renovate/package-lock.json; do
+  [[ -f "$upd/.github/scripts/$f" ]] && ok "update restores locked npm tooling: $f" || bad "update omitted locked npm tooling: $f"
+done
 grep -q "my own tweak" "$upd/.github/scripts/stacks/go.sh" && [[ -f "$upd/.github/scripts/stacks/go.sh.new" ]] && grep -q "CONFLICT" <<<"$out" && ok "update keeps a file you edited and writes the new version as .new" || bad "update conflict handling"
 grep -q "my own rules" "$upd/AGENTS.md" && ok "update never touches AGENTS.md, docs or configs" || bad "update touched AGENTS.md"
 grep -q "conflicts 1" <<<"$out" && ok "update reports a summary" || bad "update summary"
@@ -230,7 +239,7 @@ e2e_edition() { # <install script> <label>
   elif grep -q "NOT RUN" <<<"$out" && grep -q "gitleaks\|network" <<<"$out"; then
     skipped "${label}: local-proof end to end (a tool could not be downloaded: no network)"
   else
-    bad "${label}: local-proof end to end rc=$rc"; printf '%s\n' "$out" | head -n 20 >&2
+    bad "${label}: local-proof end to end rc=$rc"; printf '%s\n' "$out" >&2
   fi
 }
 

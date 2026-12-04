@@ -1,0 +1,12 @@
+{
+  "name": "engineering-rules-markdownlint-tooling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Locked markdownlint-cli2 tool used by engineering-rules documentation gates.",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "markdownlint-cli2": "0.23.3"
+  }
+}

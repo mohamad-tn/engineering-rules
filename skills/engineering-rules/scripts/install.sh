@@ -88,9 +88,12 @@ ensure_safe_target_path() {
 # skill owns (scripts and workflows). Documents and configs belong to you.
 managed_pairs() {
   local f e
-  for f in ensure-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
+  for f in ensure-tool ensure-npm-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
     printf '%s\t%s\n' "${skill}/scripts/${f}.sh" ".github/scripts/${f}.sh"
   done
+  while IFS= read -r f; do
+    printf '%s\t%s\n' "$f" ".github/scripts/npm-tooling/${f#"${skill}"/scripts/npm-tooling/}"
+  done < <(find "${skill}/scripts/npm-tooling" -type f | sort)
   for f in policy-gates feature-flag-expiry assert-sha256-lock; do
     printf '%s\t%s\n' "${skill}/scripts/${f}.mjs" ".github/scripts/${f}.mjs"
   done
@@ -294,9 +297,10 @@ for e in "${engines[@]:-}"; do
 done
 
 # --- scripts ---------------------------------------------------------------------------
-for f in ensure-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
+for f in ensure-tool ensure-npm-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
   put "${skill}/scripts/${f}.sh" ".github/scripts/${f}.sh"
 done
+put_dir "${skill}/scripts/npm-tooling" ".github/scripts/npm-tooling"
 for f in policy-gates feature-flag-expiry; do put "${skill}/scripts/${f}.mjs" ".github/scripts/${f}.mjs"; done
 put "${skill}/scripts/assert-sha256-lock.mjs" ".github/scripts/assert-sha256-lock.mjs"
 for f in docs-check.sh docs-check.mjs pr-size-check.sh pr-size-exclude.txt; do put "${skill}/templates/${f}" ".github/scripts/${f}"; done

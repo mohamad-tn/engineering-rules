@@ -204,6 +204,9 @@ Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
 `--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
 Nothing is overwritten unless you pass `--force`.
 
+Running the documentation and Renovate configuration gates requires Node.js 24.22.3 or newer within the 24.x major line, plus npm.
+The first run downloads exact npm dependencies from lockfiles into a user cache; later runs reuse that cache.
+
 ### Option B: as an Agent Skill
 
 Copy [`skills/engineering-rules`](skills/engineering-rules) into your assistant's skills folder
@@ -280,6 +283,7 @@ More in [`docs/project-types.md`](docs/project-types.md).
 
 - **Small core, optional adapters.** The universal rules fit on a page. Stacks and the domain module are separate files you load only if you need them.
 - **Scripts, not a service.** No always-on product service or account is required. The gate runners are mainly Bash and Node; some maintenance and release utilities use Python. Commands may download pinned tools, contact package registries or audit services, or make other network requests through your project's own commands. Hosted CI processes your source and logs under its provider's terms. Downloaded tools are checksum-verified.
+- **Verifiable releases.** Release ZIPs and `SHA256SUMS` receive GitHub artifact attestations; consumers can verify the source workflow and file hashes ([instructions](docs/how-it-works.md#verifying-release-assets)). Provenance supports origin verification; it does not prove that the software is bug-free or secure.
 - **"Nothing ran" is never green.** Gates are PASS, FAIL, SKIP, NOT RUN, WARN or N/A. Required SKIP, NOT RUN or WARN results do not satisfy `STACK_REQUIRE`; N/A remains non-applicable.
 - **Honest status.** Every rule is marked Enforced, Review, Ops or **Planned** ([rules index](skills/engineering-rules/references/rules-index.md)).
 - **Works without paid CI.** If hosted CI is off, run the same scripts locally and paste the proof; there is a four-level fallback plan ([continuity](skills/engineering-rules/references/continuity.md)).

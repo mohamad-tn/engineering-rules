@@ -14,6 +14,7 @@ repo="$(mktemp -d)"
 printf '# Old docs\n\n### skipped a heading level\n\n```\nno language on this fence\n```\n' >"$repo/LEGACY.md"
 printf '# Project\n' >"$repo/README.md"
 cp -a "${FIXTURES}/go/good/." "$repo/"
+printf '\nnode_modules/\n' >>"$repo/.gitignore"
 git -C "$repo" init -q -b master
 commit "$repo" "legacy state"
 bash "$INSTALL" --target "$repo" --stack go --profile standard --org acme --project shop >/dev/null 2>&1
@@ -96,6 +97,14 @@ if [[ "$mock_rc" != 0 ]] && grep -q "refusing to treat the scan as clean" <<<"$m
 else
   bad "zero-commit scan was not rejected (rc=$mock_rc)"; tail -n 8 <<<"$mock_out" >&2
 fi
+
+echo "== internal tooling manifests are not application stacks"
+tooling_repo="$(mktemp -d)"
+mkdir -p "$tooling_repo/.github/scripts/npm-tooling/renovate"
+printf '{"name":"locked-tool","dependencies":{"renovate":"45.14.2"}}\n' >"$tooling_repo/.github/scripts/npm-tooling/renovate/package.json"
+detected="$(bash "${SKILL}/scripts/stack-gates.sh" --root "$tooling_repo" --list 2>&1)"; detect_rc=$?
+if [[ "$detect_rc" == 3 ]] && grep -q "no supported stack found" <<<"$detected"; then ok "internal locked npm tooling is not detected as a Node project"; else bad "internal npm tooling was detected as a project"; printf '%s\n' "$detected" >&2; fi
+rm -rf "$tooling_repo"
 
 echo "== machine-readable output for agents"
 dir="$(fixture_copy node/bad)"
