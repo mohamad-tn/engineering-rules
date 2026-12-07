@@ -103,6 +103,7 @@ jobs:
           bash skills/engineering-rules/scripts/install-release-tool.sh \
             https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip \
             bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce tofu "$HOME/.cache/engineering-rules-skill/tools/bin"
+          echo "$HOME/.cache/engineering-rules-skill/tools/bin" >>"$GITHUB_PATH"
       - run: bash tests/run-all.sh stacks
 
   installer:
