@@ -13,6 +13,24 @@
   "dependencyDashboard": { "enabled": true },
   "osvVulnerabilityAlerts": true,
   "automerge": false,
+  "customManagers": [
+    {
+      "description": "Keep the exact markdownlint-cli2 pin in .github/tool-pins.env current.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)tool-pins\\.env$/"],
+      "matchStrings": ["MARKDOWNLINT_CLI2_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "markdownlint-cli2",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "description": "Keep the exact Renovate (config validator) pin in .github/tool-pins.env current.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)tool-pins\\.env$/"],
+      "matchStrings": ["RENOVATE_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "Security updates are raised at once, without waiting for the release-age delay.",

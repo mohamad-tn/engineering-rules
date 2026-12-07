@@ -217,7 +217,7 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 
 الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
 
-يتطلب تشغيل بوابتي الوثائق وإعداد Renovate وجود Node.js 24.22.3 أو أحدث ضمن السلسلة الرئيسية 24، وnpm. في أول تشغيل تُنزّل الاعتماديات المثبّتة من ملفات القفل إلى كاش المستخدم؛ وتُعاد الاستفادة من الكاش لاحقًا.
+تتطلب بوابة الوثائق Node.js 22 أو أحدث، وتتطلب بوابة إعداد Renovate وجود Node.js 24.22.3 أو أحدث، مع npm. في أول تشغيل تُثبَّت الإصدارات الدقيقة المحددة في `.github/tool-pins.env` في كاش المستخدم (وليس داخل مستودعك)؛ وتُعاد الاستفادة من الكاش لاحقًا.
 
 ### الخيار ب: كمهارة وكيل (Agent Skill)
 

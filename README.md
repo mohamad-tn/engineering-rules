@@ -204,8 +204,8 @@ Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
 `--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
 Nothing is overwritten unless you pass `--force`.
 
-Running the documentation and Renovate configuration gates requires Node.js 24.22.3 or newer within the 24.x major line, plus npm.
-The first run downloads exact npm dependencies from lockfiles into a user cache; later runs reuse that cache.
+Running the documentation gate requires Node.js 22 or newer and the Renovate configuration gate Node.js 24.22.3 or newer, plus npm.
+The first run installs the exact versions pinned in `.github/tool-pins.env` into a user cache (never into your repository); later runs reuse that cache.
 
 ### Option B: as an Agent Skill
 

@@ -4,7 +4,7 @@
 # Env (usually from .github/tool-pins.env):
 #   RENOVATE_PRESET       preset string renovate.json must extend (optional check)
 #   RENOVATE_PRESET_FILE  preset file inside this repo to validate too (optional)
-#   RENOVATE_VERSION      exact version in npm-tooling/renovate/package-lock.json
+#   RENOVATE_VERSION      exact npm version installed by ensure-npm-tool.sh
 set -euo pipefail
 
 # This script needs bash 4 or newer. macOS ships bash 3.2: use a newer one if it is installed.

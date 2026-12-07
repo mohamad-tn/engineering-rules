@@ -11,16 +11,18 @@ All notable changes to this project are recorded here. The format follows
 ### Added
 
 - Release provenance: tags must point to `main` history, `tools/release-checks.py` requires successful CI evidence for the same commit, and `tools/release-package.py` builds commit-derived archives with bundled license, manifest, `SHA256SUMS` and a version-consistency check.
-- Exactly locked npm quality tooling (`markdownlint-cli2`, Renovate config validator) installed through `ensure-npm-tool.sh`.
+- Exactly pinned npm quality tools (`markdownlint-cli2`, Renovate config validator): versions live in `.github/tool-pins.env`, `ensure-npm-tool.sh` installs them into a user cache with lifecycle scripts disabled, and the Renovate preset keeps the pins current.
 - Real Flutter (standalone `material_ui`) and Maven fixtures as failure-blocking CI jobs, plus Python regression suites for quality, maintenance, proof and release tooling.
 
 ### Changed
 
-- `compatibility` now states the real Node requirement: Node 22+ for the gate scripts, Node 24.22.3+ (24.x) for the Renovate config check.
+- Node.js requirements are floors, not caps: Node 22+ for the gate scripts and Node 24.22.3+ for the Renovate config check (previously capped to the 24.x line).
+- Adopting repositories no longer receive ~9,100 lines of npm lockfiles under `.github/scripts/npm-tooling`; the skill payload shrinks by roughly 360 KB per language. `install.sh --update` reports the old folder as obsolete.
 
 ### Removed
 
 - Internal phase-two execution log (`docs/phase2-status.md` and its Arabic copy); release-relevant content lives in this changelog.
+- Bundled npm tool manifests and lockfiles (`scripts/npm-tooling`), which also stops the failing Dependabot security-update runs against them.
 
 ### Fixed
 

@@ -39,8 +39,9 @@ You can list projects explicitly in `.github/engineering-rules.stacks` and repla
 
 **Pinned, verified tools.** Downloaded binaries such as gitleaks and lychee are pinned in
 `.github/tool-pins.env` and verified against SHA-256 before they run. npm quality tools have separate
-exact-version manifests and lockfiles; the helper runs `npm ci` into a user cache, keyed by lockfile
-and runtime, and serializes concurrent installs. Renovate 45.14.2 requires Node.js 24.22.3 or newer within the 24.x major line; its locked RE2 engine is built explicitly to avoid degraded regex validation.
+exact versions in `.github/tool-pins.env` (Renovate keeps them current); the helper installs that exact version into a user cache
+keyed by version and runtime, with npm lifecycle scripts disabled, and serializes concurrent installs. Node.js is a floor, not a cap:
+22+ for markdownlint-cli2 and 24.22.3+ for Renovate, whose RE2 engine is built explicitly to avoid degraded regex validation.
 GitHub Actions in the templates are pinned to commit SHAs.
 
 **Secrets are rotated, never ignored.** The secret scan reads the full git history, redacts its output,
