@@ -2,7 +2,7 @@
 name: engineering-rules-ar
 description: قواعد هندسة وبوابات لطلبات الدمج (Pull Request) وسير تسليم بمراحل صغيرة لأي مشروع برمجي، دون ارتباط بأداة معينة (Claude Code وCursor وCodex ومراجع بشري). Engineering rules, pull-request gates and a small-phase delivery workflow, Arabic edition. استخدمها عند إعداد أو مراجعة عملية الهندسة في مستودع - كتابة AGENTS.md وقالب طلب الدمج وCODEOWNERS وفحص الأسرار (gitleaks) وفحص الوثائق (docs-check) وإعداد Renovate وحدود حجم الطلب وبوابات السياسة وبوابات المراحل وبوابات التقنيات (Node وNext.js وReact وReact Native وVue وAngular و .NET وLaravel وFlutter وPython وJava وGo وRust وRuby وSwift وC/C++ وTerraform وDocker) - أو عندما يريد المستخدم تشغيل هذه الفحوص محليًا بدون CI مدفوع وإثباتها داخل طلب الدمج.
 license: MIT
-compatibility: تحتاج git وbash؛ وNode 22 أو أحدث لسكربتات البوابات (وNode 24.22.3 أو أحدث ضمن الإصدار 24 لفحص إعداد Renovate)؛ وjq للوسوم في بوابة الحجم. قوالب GitHub Actions اختيارية؛ وكل بوابة تعمل محليًا أيضًا.
+compatibility: تحتاج git وbash؛ وNode 22 أو أحدث لسكربتات البوابات (وNode 24.22.3 أو أحدث لفحص إعداد Renovate)؛ وjq للوسوم في بوابة الحجم. قوالب GitHub Actions اختيارية؛ وكل بوابة تعمل محليًا أيضًا.
 metadata:
   version: "1.2.0"
   language: ar

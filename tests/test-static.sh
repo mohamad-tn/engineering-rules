@@ -100,33 +100,20 @@ for line in Path("skills/engineering-rules/templates/tool-pins.env").read_text(e
     if "=" in line and not line.lstrip().startswith("#"):
         key, value = line.split("=", 1)
         pins[key] = value.strip().strip('"')
-for directory, package, pin in (
-    ("markdownlint", "markdownlint-cli2", "MARKDOWNLINT_CLI2_VERSION"),
-    ("renovate", "renovate", "RENOVATE_VERSION"),
-):
-    base = Path("skills/engineering-rules/scripts/npm-tooling") / directory
-    manifest = json.loads((base / "package.json").read_text(encoding="utf-8"))
-    lock = json.loads((base / "package-lock.json").read_text(encoding="utf-8"))
-    exact = manifest["dependencies"].get(package)
-    if exact != pins.get(pin) or lock.get("lockfileVersion") != 3 or lock.get("packages", {}).get("", {}).get("dependencies") != {package: exact}:
-        print("npm lock/pin mismatch", directory, exact, pins.get(pin))
+helper = Path("skills/engineering-rules/scripts/ensure-npm-tool.sh").read_text(encoding="utf-8")
+for package, pin, floor in (("markdownlint-cli2", "MARKDOWNLINT_CLI2_VERSION", "22.0.0"), ("renovate", "RENOVATE_VERSION", "24.22.3")):
+    if not __import__("re").fullmatch(r"\d+\.\d+\.\d+", pins.get(pin, "")):
+        print("npm tool pin must be an exact x.y.z version", pin, pins.get(pin))
         bad += 1
-    for path, item in lock.get("packages", {}).items():
-        if path and (not item.get("resolved") or not item.get("integrity")):
-            print("npm lock entry lacks registry URL or integrity", directory, path)
-            bad += 1
-    if directory == "renovate":
-        re2 = lock.get("packages", {}).get("node_modules/re2", {})
-        helper = Path("skills/engineering-rules/scripts/ensure-npm-tool.sh").read_text(encoding="utf-8")
-        if re2.get("version") != "1.27.2" or re2.get("engines", {}).get("node") != "^22.22.2 || ^24.15.0 || >=26.0.0":
-            print("Renovate lock must pin RE2 1.27.2 with its supported runtime", re2.get("version"), re2.get("engines"))
-            bad += 1
-        if manifest.get("engines", {}).get("node") != "^24.22.3":
-            print("Renovate tool manifest must declare the actual Node 24.22.3 minimum", manifest.get("engines"))
-            bad += 1
-        if "a === 24 && (b > 22 || (b === 22 && c >= 3))" not in helper or 're2.node' not in helper or "ci --ignore-scripts" not in helper or "exec node" not in helper or __import__("re").search(r"^\s*exec npm ", helper, __import__("re").M):
-            print("locked Renovate helper must enforce Node 24.22.3+, verify native RE2, disable npm lifecycle scripts, and run the locked bin directly")
-            bad += 1
+    if f"node_floor={floor}" not in helper:
+        print("npm tool helper must declare the Node floor", package, floor)
+        bad += 1
+if Path("skills/engineering-rules/scripts/npm-tooling").exists():
+    print("npm lockfiles must not be shipped in the skill payload (pins live in tool-pins.env)")
+    bad += 1
+if "--ignore-scripts" not in helper or "re2.node" not in helper or "exec node" not in helper or "a === 24" in helper or __import__("re").search(r"^\s*exec npm ", helper, __import__("re").M):
+    print("npm tool helper must disable lifecycle scripts, verify native RE2, run the bin directly, and use a Node floor (no major cap)")
+    bad += 1
 preset = json.loads(Path("skills/engineering-rules/templates/renovate-preset.json").read_text(encoding="utf-8"))
 if preset.get("dependencyDashboard") != {"enabled": True}:
     print("Renovate preset must use the current dependencyDashboard object schema")
@@ -179,7 +166,7 @@ else skipped "actionlint (not installed)"; fi
 
 echo "== markdown and links"
 if command -v node >/dev/null && command -v npm >/dev/null && [[ -f skills/engineering-rules/templates/markdownlint.jsonc ]]; then
-  if MARKDOWNLINT_CLI2_VERSION=0.24.2 bash skills/engineering-rules/scripts/ensure-npm-tool.sh markdownlint-cli2 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint (npm ci lockfile)"; else bad "markdownlint (npm ci lockfile)"; tail -n 25 /tmp/mdlint.out >&2; fi
+  if MARKDOWNLINT_CLI2_VERSION=0.24.2 bash skills/engineering-rules/scripts/ensure-npm-tool.sh markdownlint-cli2 --config skills/engineering-rules/templates/markdownlint.jsonc "**/*.md" "#node_modules" "#tests/fixtures" >/tmp/mdlint.out 2>&1; then ok "markdownlint (exact pin)"; else bad "markdownlint (exact pin)"; tail -n 25 /tmp/mdlint.out >&2; fi
 else skipped "markdownlint (Node.js/npm not available)"; fi
 LY="$(command -v lychee || find "${HOME}/.cache/engineering-rules-skill/tools" -name lychee -type f 2>/dev/null | head -n 1 || true)"
 if [[ -n "$LY" ]]; then

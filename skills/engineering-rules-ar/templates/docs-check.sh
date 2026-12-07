@@ -4,7 +4,7 @@
 # Usage: docs-check.sh [repo dir]   (default: current directory)
 #
 # Pull-request context (optional): BASE_SHA, HEAD_SHA, PR_LABELS_JSON, PR_TITLE.
-# Tools are pinned in .github/tool-pins.env and locked in scripts/npm-tooling:
+# Tools are pinned in .github/tool-pins.env and installed exactly by scripts/ensure-npm-tool.sh:
 #   MARKDOWNLINT_CLI2_VERSION
 #   LYCHEE_VERSION, LYCHEE_SHA256 (or lychee already on PATH)
 # Other env: DOCS_LINT_SCOPE (changed | all), DOCS_LINT_CONFIG, DOCS_LINT_IGNORE (space-separated globs that are
