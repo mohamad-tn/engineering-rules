@@ -26,6 +26,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Fixed
 
+- CI installed hadolint and OpenTofu but never put them on `PATH`, so the Docker and Terraform fixtures were always skipped and the release evidence check refused every tag; they now run.
 - Hardened local diagnostics and installers against repository-controlled shell execution, symlink writes, and credential exposure.
 - Made local proof report incomplete gates accurately and reject untracked or ignored workflow inputs.
 - Validated Python `-r` / `-c` requirements recursively and required exact version pins; corrected doctor path resolution and platform-specific tool installation.
