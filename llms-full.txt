@@ -9,9 +9,9 @@ Source: https://github.com/mohamad-tn/engineering-rules
 name: engineering-rules
 description: Engineering rules, pull-request gates and a small-phase delivery workflow for any software project and stack, tool-agnostic (Claude Code, Cursor, Codex, Copilot, Gemini, or a human reviewer). Use it when setting up or auditing a repository's engineering process - writing AGENTS.md, a pull-request template, CODEOWNERS, secret scanning (gitleaks), docs-check, dependency-bot (Renovate) config, PR-size limits, policy gates, phase gates - or when running build, test, lint and audit gates for Node, Next.js, React, React Native, Vue, Angular, .NET, Laravel/PHP, Flutter, Python/Django, Java/Spring, Go, Rust, Ruby/Rails, C/C++, Swift, Terraform or Docker projects, including monorepos. Also use it when the user wants these checks to run locally without paid CI and be proven in the pull request. A location/marketplace domain add-on is optional and loaded only on request.
 license: MIT
-compatibility: Needs git and bash; Node 20+ for the gate scripts; jq for the PR-size labels. The GitHub Actions templates are optional; every gate also runs locally.
+compatibility: Needs git and bash; Node 22+ for the gate scripts (Node 24.22.3+ in the 24.x line for the Renovate config check); jq for the PR-size labels. The GitHub Actions templates are optional; every gate also runs locally.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   language: en
   scope: universal core with optional stack and domain adapters
 ---

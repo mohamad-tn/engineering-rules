@@ -6,6 +6,22 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- Release provenance: tags must point to `main` history, `tools/release-checks.py` requires successful CI evidence for the same commit, and `tools/release-package.py` builds commit-derived archives with bundled license, manifest, `SHA256SUMS` and a version-consistency check.
+- Exactly locked npm quality tooling (`markdownlint-cli2`, Renovate config validator) installed through `ensure-npm-tool.sh`.
+- Real Flutter (standalone `material_ui`) and Maven fixtures as failure-blocking CI jobs, plus Python regression suites for quality, maintenance, proof and release tooling.
+
+### Changed
+
+- `compatibility` now states the real Node requirement: Node 22+ for the gate scripts, Node 24.22.3+ (24.x) for the Renovate config check.
+
+### Removed
+
+- Internal phase-two execution log (`docs/phase2-status.md` and its Arabic copy); release-relevant content lives in this changelog.
+
 ### Fixed
 
 - Hardened local diagnostics and installers against repository-controlled shell execution, symlink writes, and credential exposure.
