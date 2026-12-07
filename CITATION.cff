@@ -6,7 +6,7 @@ authors:
   - name: "Mohamad Tonbary"
 repository-code: "https://github.com/mohamad-tn/engineering-rules"
 license: MIT
-version: 1.1.0
+version: 1.2.0
 keywords:
   - pull request
   - engineering rules

@@ -9,7 +9,7 @@
       "name": "engineering-rules",
       "source": "./",
       "description": "Skills that adopt small engineering rules and real gates (secrets, docs, PR size, stack tests, build, audit) in any repository.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "development",
       "tags": ["code-quality", "ci", "pull-request", "agents-md"]
     }
