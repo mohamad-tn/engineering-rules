@@ -21,10 +21,15 @@
 <div dir="ltr">
 
 ```bash
+# Preview the exact file operations; this does not write files.
 bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project
+# After reviewing the preview, repeat with --yes to apply it.
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --yes
 ```
 
 </div>
+
+من دون `--yes` يعرض المثبّت معاينة بلا كتابة. تسرد المعاينة الافتراضية الملفات التي ستُنشأ وتُبقي الموجودة؛ ولعرض الاستبدالات استخدم `--force --dry-run`. راجع العمليات ثم أعد الأمر مع `--yes`، أو مع `--force --yes` عند الاستبدال. لا يستخدم المثبّت `sudo`.
 
 يكتشف التقنيات المدعومة (`Node.js` و`Next.js` و`React` و`React Native` و`Vue` و`Angular` و`.NET` و`Laravel` و`Flutter` و`Python` و`Java` و`Go` و`Rust` و`Ruby` و`Swift` و`C/C++` و`Terraform` و`Docker`) ويضيف مجموعة أولية من الفحوص دون الكتابة فوق الملفات الموجودة افتراضيًا. الفحوص الأساسية مستقلة عن التقنية؛ أما بوابات كل تقنية فتختلف حسب المحرك وإعدادات المشروع. ولا يُعرض غياب محرك تقنية مدعوم على أنه نجاح.
 
@@ -204,9 +209,13 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
+git -C engineering-rules checkout 76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
      --profile standard --org my-org --project my-project --owner my-handle
+# Review the listed file operations, then apply them explicitly.
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
+     --profile standard --org my-org --project my-project --owner my-handle --yes
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
@@ -215,24 +224,35 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 
 </div>
 
-الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
+الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--yes` و`--force`. يعرض الوضع الافتراضي معاينة بلا كتابة للملفات التي ستُنشأ، مع إبقاء الملفات الموجودة. لاستبدال ملفات موجودة، اعرض أولًا المعاينة الدقيقة بالأمر `--force --dry-run`، ثم طبّقها باستخدام `--force --yes`.
 
 تتطلب بوابة الوثائق Node.js 22 أو أحدث، وتتطلب بوابة إعداد Renovate وجود Node.js 24.22.3 أو أحدث، مع npm. في أول تشغيل تُثبَّت الإصدارات الدقيقة المحددة في `.github/tool-pins.env` في كاش المستخدم (وليس داخل مستودعك)؛ وتُعاد الاستفادة من الكاش لاحقًا.
 
 ### الخيار ب: كمهارة وكيل (Agent Skill)
 
 انسخ المجلد [`skills/engineering-rules-ar`](skills/engineering-rules-ar) إلى مجلد المهارات في مساعدك (في `Claude Code`: المجلد `.claude/skills/engineering-rules-ar/` داخل المشروع، أو `~/.claude/skills/` لكل المشاريع)، ثم اطلب: «تبنَّ قواعد الهندسة في هذا المستودع». يقرأ المساعد [`SKILL.md`](skills/engineering-rules-ar/SKILL.md) ويشغّل المثبّت ويملأ الأماكن المحجوزة ويشغّل الإثبات. وللأدوات التي تقرأ `AGENTS.md` (مثل `Cursor` و`Codex` و`Copilot` و`Gemini`) يكتب المثبّت أيضًا ملفات ربط صغيرة.
-والمستودع نفسه متجر مكوّنات لـ `Claude Code`، ويمكن تثبيت مجلد `skills/` بأداة `skills` المفتوحة:
+التكاملات الآتية خيارات مريحة لكنها تعتمد على محتوى متحرك في المتجر أو وسم الإصدار. فضّل أمر CLI المثبّت أدناه الذي يحدد إصدار الأداة وcommit المصدر. اختر تثبيت المتجر صراحة وراجع مصدره أولًا:
 
 <div dir="ltr">
 
 ```bash
-# Claude Code plugin marketplace
+# Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
 
-# or, with the open "skills" CLI
-npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+# or, with an exactly versioned skills CLI and a full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42 --skill engineering-rules-ar --yes
+```
+
+</div>
+
+يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. أرشيف الإصدار `v1.1.1` مرجع تاريخي اختياري وليس مصدرًا ثابتًا؛ فقد يتحرك الوسم. يسبق هذا الأرشيف ضمانات المعاينة قبل الكتابة، فلا تستخدم مثبّته لتبنّي القواعد الحالية. إذا نزّلته للفحص، فتحقّق من SHA-256 لأرشيف الإنجليزية:
+
+<div dir="ltr">
+
+```bash
+curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
+printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
 ```
 
 </div>
@@ -312,12 +332,16 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 <div dir="ltr">
 
 ```bash
-bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update --yes
 ```
 
 </div>
 
-الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`؛ ولا يُستبدل ملف `.new` موجود ومختلف. وإذا فشل نسخ أي ملف أثناء التحديث، يعيد المثبّت الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
+شغّل `--update` أولًا دون `--yes` لمعاينة كل إضافة أو تحديث أو تعارض. الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`؛ ولا يُستبدل ملف `.new` موجود ومختلف. وإذا فشل نسخ أي ملف أثناء التحديث، يعيد المثبّت الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
+
+## إزالة التبنّي
+
+إذا حُفظ التبنّي في commit، راجع ذلك الـ commit ثم ألغِه بـ revert. وإذا لم يُحفظ، استخدم معاينة التثبيت و`git status` لتحديد الملفات التي أنشأها المثبّت فقط، ثم احذفها واحدًا واحدًا. لا تحذف الملفات التي أبقاها المثبّت أو الملفات التي عدّلها المستخدم. لا يوفر المثبّت إزالة آلية. وإذا ثبّت الخطاف الاختياري منفصلًا، أزله بالأمر `pre-commit uninstall`.
 
 ## كيف يقارن بغيره
 

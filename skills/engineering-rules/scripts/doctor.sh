@@ -115,7 +115,7 @@ for t in git bash node; do command -v "$t" >/dev/null 2>&1 && pass "$t" || fail 
 command -v jq >/dev/null 2>&1 && pass "jq" || warn "jq missing (needed for PR labels in the size gate and ci-local.sh)"
 { command -v gitleaks >/dev/null 2>&1 && pass "gitleaks on PATH"; } || pass "gitleaks will be downloaded from the pinned release when needed"
 hook=".git/hooks/pre-commit"
-if [[ -f "$hook" ]] && grep -qi gitleaks "$hook"; then pass "pre-commit hook with gitleaks installed"; else warn "pre-commit hook not installed (run: pre-commit install)"; fi
+if [[ -f "$hook" ]] && grep -qi gitleaks "$hook"; then pass "pre-commit hook with gitleaks installed"; else warn "optional pre-commit hook not installed (run: pre-commit install if wanted)"; fi
 
 echo "--- repository settings (branch protection)"
 if command -v gh >/dev/null 2>&1 && git remote get-url origin >/dev/null 2>&1; then

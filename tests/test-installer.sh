@@ -27,7 +27,15 @@ new_repo() { # <fixture or empty>
 
 echo "== installer"
 repo="$(new_repo go/good)"
-out="$(bash "$INSTALL" --target "$repo" --org acme --project shop --owner jane 2>&1)"; rc=$?
+preview_repo="$(new_repo '')"
+out="$(bash "$INSTALL" --target "$preview_repo" --stack none 2>&1)"; rc=$?
+if [[ "$rc" == 0 ]] && grep -q 'planned file operations:' <<<"$out" && grep -q 'create AGENTS.md' <<<"$out" \
+  && grep -q 'Preview only: no files were changed' <<<"$out" && [[ ! -e "$preview_repo/AGENTS.md" && ! -e "$preview_repo/.github" ]]; then
+  ok "default installer run lists file operations and changes nothing"
+else
+  bad "default installer preview did not remain read-only (rc=$rc)"; echo "$out" >&2
+fi
+out="$(bash "$INSTALL" --target "$repo" --org acme --project shop --owner jane --yes 2>&1)"; rc=$?
 [[ "$rc" == 0 ]] && ok "install into a Go repository" || { bad "install rc=$rc"; echo "$out" >&2; }
 for f in AGENTS.md CLAUDE.md .cursor/rules/engineering-rules.mdc .github/copilot-instructions.md GEMINI.md \
   .github/workflows/project-gates.yml .github/workflows/stack-go.yml .github/CODEOWNERS .gitleaks.toml \
@@ -46,8 +54,18 @@ echo "# my own rules" >"$repo/AGENTS.md"
 out="$(bash "$INSTALL" --target "$repo" 2>&1)"
 grep -q "# my own rules" "$repo/AGENTS.md" && ok "second run never overwrites existing files" || bad "overwrote AGENTS.md"
 grep -q "kept (already existed)" <<<"$out" && ok "report lists kept files" || bad "no kept report"
-bash "$INSTALL" --target "$repo" --force >/dev/null 2>&1
-grep -q "# my own rules" "$repo/AGENTS.md" && bad "--force did not overwrite" || ok "--force overwrites"
+before_force_preview="$(sha256sum "$repo/AGENTS.md" | cut -d' ' -f1)"
+out="$(bash "$INSTALL" --target "$repo" --force --dry-run 2>&1)"; rc=$?
+if [[ "$rc" == 0 ]] && grep -q 'replace AGENTS.md' <<<"$out" && grep -q 'Preview only: no files were changed' <<<"$out" \
+  && [[ "$(sha256sum "$repo/AGENTS.md" | cut -d' ' -f1)" == "$before_force_preview" ]]; then
+  ok "--force --dry-run previews exact replacements without writing"
+else
+  bad "forced replacement preview was not read-only or complete (rc=$rc)"; printf '%s\n' "$out" >&2
+fi
+out="$(bash "$INSTALL" --target "$repo" --force 2>&1)"; rc=$?
+[[ "$rc" == 2 ]] && grep -q -- "--force writes require --yes" <<<"$out" && ok "--force without --yes or --dry-run is rejected" || bad "--force accepted without explicit opt-in"
+bash "$INSTALL" --target "$repo" --force --yes >/dev/null 2>&1
+grep -q "# my own rules" "$repo/AGENTS.md" && bad "--force did not overwrite" || ok "--force overwrites after explicit opt-in"
 
 # dry run
 dry="$(new_repo '')"
@@ -56,16 +74,16 @@ bash "$INSTALL" --target "$dry" --dry-run >/dev/null 2>&1
 
 # options
 multi="$(new_repo '')"
-bash "$INSTALL" --target "$multi" --layout member --stack none --agents claude,cursor --profile strict >/dev/null 2>&1
+bash "$INSTALL" --target "$multi" --layout member --stack none --agents claude,cursor --profile strict --yes >/dev/null 2>&1
 grep -q '<org>/infra/.github/actions/secret-scan' "$multi/.github/workflows/project-gates.yml" && ok "--layout member installs the shared-gates workflow" || bad "member layout"
 [[ -e "$multi/CLAUDE.md" && ! -e "$multi/GEMINI.md" ]] && ok "--agents limits the bridge files" || bad "agents option"
 grep -q "STACK_STRICT=1" "$multi/.github/engineering-rules.env" && ok "--profile strict is applied" || bad "profile"
 bash "$INSTALL" --target "$multi" --stack nonsense >/dev/null 2>&1 && bad "unknown stack accepted" || ok "unknown stack is rejected"
 nx="$(new_repo nextjs/good)"
-bash "$INSTALL" --target "$nx" --stack-configs >/dev/null 2>&1
+bash "$INSTALL" --target "$nx" --stack-configs --yes >/dev/null 2>&1
 [[ -e "$nx/.github/workflows/stack-nextjs.yml" && -e "$nx/public-surface.yml" ]] && ok "next.js is detected; --stack-configs copies recommended configs" || bad "nextjs detection"
 fl="$(new_repo flutter/good)"
-bash "$INSTALL" --target "$fl" >/dev/null 2>&1
+bash "$INSTALL" --target "$fl" --yes >/dev/null 2>&1
 grep -q "STACK_REQUIRE=deps,test" "$fl/.github/engineering-rules.env" && ok "flutter gets its own required-gate default" || bad "flutter defaults"
 
 # A symlinked parent must never redirect writes outside the chosen target.
@@ -86,7 +104,7 @@ rm -rf "$unsafe" "$outside"
 
 echo "== update (managed files refresh, your edits survive)"
 upd="$(new_repo go/good)"
-bash "$INSTALL" --target "$upd" --stack go --org acme --project shop --owner jane >/dev/null 2>&1
+bash "$INSTALL" --target "$upd" --stack go --org acme --project shop --owner jane --yes >/dev/null 2>&1
 [[ -f "$upd/.github/engineering-rules.manifest" ]] && grep -q ".github/scripts/stack-gates.sh" "$upd/.github/engineering-rules.manifest" && ok "install records a manifest of the files it owns" || bad "manifest"
 newskill="$(mktemp -d)"
 cp -a "${SKILL}/." "$newskill/"
@@ -96,8 +114,22 @@ rm -rf "$upd/.github/scripts/npm-tooling"
 echo "# v2 change" >>"$newskill/scripts/policy-gates.mjs"
 echo "# v2 change" >>"$newskill/scripts/stacks/go.sh"
 echo "# my own tweak" >>"$upd/.github/scripts/stacks/go.sh"
-echo "# my own rules" >>"$upd/AGENTS.md"
+echo "# my own rules" >"$upd/AGENTS.md"
+before_policy="$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)"
+before_manifest="$(sha256sum "$upd/.github/engineering-rules.manifest" | cut -d' ' -f1)"
 out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update 2>&1)"; rc=$?
+if [[ "$rc" == 0 ]] && grep -q 'planned file operations:' <<<"$out" \
+  && grep -q 'update .github/scripts/policy-gates.mjs' <<<"$out" \
+  && grep -q 'create .github/scripts/stacks/go.sh.new' <<<"$out" \
+  && grep -q 'Preview only: no files were changed' <<<"$out" \
+  && [[ "$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)" == "$before_policy" ]] \
+  && [[ "$(sha256sum "$upd/.github/engineering-rules.manifest" | cut -d' ' -f1)" == "$before_manifest" ]] \
+  && [[ ! -e "$upd/.github/scripts/stacks/go.sh.new" ]]; then
+  ok "update preview lists exact operations without changing files"
+else
+  bad "update preview was not read-only or complete (rc=$rc)"; printf '%s\n' "$out" >&2
+fi
+out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update --yes 2>&1)"; rc=$?
 [[ "$rc" == 0 ]] && grep -q "v2 change" "$upd/.github/scripts/policy-gates.mjs" && ok "update refreshes a script you did not touch" || { bad "update refresh rc=$rc"; echo "$out" | tail -n 8 >&2; }
 [[ -f "$upd/.github/scripts/ensure-npm-tool.sh" ]] && ok "update restores the pinned npm tool helper" || bad "update omitted the pinned npm tool helper"
 grep -q "my own tweak" "$upd/.github/scripts/stacks/go.sh" && [[ -f "$upd/.github/scripts/stacks/go.sh.new" ]] && grep -q "CONFLICT" <<<"$out" && ok "update keeps a file you edited and writes the new version as .new" || bad "update conflict handling"
@@ -108,7 +140,7 @@ echo "# v3 change" >>"$newskill/scripts/stacks/go.sh"
 before_policy="$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)"
 before_candidate="$(sha256sum "$upd/.github/scripts/stacks/go.sh.new" | cut -d' ' -f1)"
 before_manifest="$(sha256sum "$upd/.github/engineering-rules.manifest" | cut -d' ' -f1)"
-out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update 2>&1)"; rc=$?
+out="$(bash "$newskill/scripts/install.sh" --target "$upd" --update --yes 2>&1)"; rc=$?
 if [[ "$rc" == 2 ]] && grep -q "refusing to overwrite existing update candidate" <<<"$out" \
   && [[ "$(sha256sum "$upd/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)" == "$before_policy" ]] \
   && [[ "$(sha256sum "$upd/.github/scripts/stacks/go.sh.new" | cut -d' ' -f1)" == "$before_candidate" ]] \
@@ -117,12 +149,12 @@ if [[ "$rc" == 2 ]] && grep -q "refusing to overwrite existing update candidate"
 else
   bad "update overwrote .new or changed files before preflight completed (rc=$rc)"; echo "$out" >&2
 fi
-bash "$INSTALL" --target "$dry" --update >/dev/null 2>&1; [[ $? -eq 2 ]] && ok "update without a manifest is refused with a clear message" || bad "update without manifest"
+bash "$INSTALL" --target "$dry" --update --yes >/dev/null 2>&1; [[ $? -eq 2 ]] && ok "update without a manifest is refused with a clear message" || bad "update without manifest"
 rm -rf "$newskill"
 
 txn_source="$(mktemp -d)"; cp -a "${SKILL}/." "$txn_source/"
 txn_target="$(new_repo go/good)"
-bash "$INSTALL" --target "$txn_target" --stack go >/dev/null 2>&1
+bash "$INSTALL" --target "$txn_target" --stack go --yes >/dev/null 2>&1
 echo "# transaction user edit" >>"$txn_target/.github/scripts/stacks/go.sh"
 echo "# transaction update" >>"$txn_source/scripts/policy-gates.mjs"
 echo "# transaction update" >>"$txn_source/scripts/stacks/go.sh"
@@ -137,7 +169,7 @@ EOF
 chmod +x "$txn_bin/cp"
 before_policy="$(sha256sum "$txn_target/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)"
 before_manifest="$(sha256sum "$txn_target/.github/engineering-rules.manifest" | cut -d' ' -f1)"
-out="$(PATH="$txn_bin:$PATH" bash "$txn_source/scripts/install.sh" --target "$txn_target" --update 2>&1)"; rc=$?
+out="$(PATH="$txn_bin:$PATH" bash "$txn_source/scripts/install.sh" --target "$txn_target" --update --yes 2>&1)"; rc=$?
 if [[ "$rc" == 73 ]] && grep -q "previous managed files and manifest were restored" <<<"$out" \
   && [[ "$(sha256sum "$txn_target/.github/scripts/policy-gates.mjs" | cut -d' ' -f1)" == "$before_policy" ]] \
   && [[ "$(sha256sum "$txn_target/.github/engineering-rules.manifest" | cut -d' ' -f1)" == "$before_manifest" ]] \
@@ -150,7 +182,7 @@ fi
 rm -rf "$txn_source" "$txn_target" "$txn_bin"
 
 upd_unsafe="$(new_repo go/good)"; update_outside="$(mktemp -d)"
-bash "$INSTALL" --target "$upd_unsafe" --stack go >/dev/null 2>&1
+bash "$INSTALL" --target "$upd_unsafe" --stack go --yes >/dev/null 2>&1
 rm -rf "$upd_unsafe/.github/scripts"
 if ln -s "$update_outside" "$upd_unsafe/.github/scripts" 2>/dev/null && [[ "$(readlink "$upd_unsafe/.github/scripts" 2>/dev/null)" == "$update_outside" ]]; then
   out="$(bash "$INSTALL" --target "$upd_unsafe" --update 2>&1)"; rc=$?
@@ -198,7 +230,7 @@ rm "$repo/.gitleaks.toml"
 out="$(cd "$repo" && bash .github/scripts/doctor.sh 2>&1)"; rc=$?
 [[ "$rc" == 1 ]] && grep -q "missing: .gitleaks.toml" <<<"$out" && ok "doctor fails when a required file is missing" || bad "doctor missing file rc=$rc"
 fresh="$(new_repo '')"
-bash "$INSTALL" --target "$fresh" --stack none >/dev/null 2>&1
+bash "$INSTALL" --target "$fresh" --stack none --yes >/dev/null 2>&1
 out="$(cd "$fresh" && bash .github/scripts/doctor.sh 2>&1)"
 grep -q "placeholders still present" <<<"$out" && ok "doctor warns about unfilled placeholders" || bad "placeholder warning"
 marker="$fresh/doctor-config-command-ran"
@@ -218,10 +250,19 @@ else
   bad "doctor swallowed stack detection failure (rc=$rc)"; echo "$out" >&2
 fi
 
+base_probe="$(new_repo '')"
+out="$(cd "$base_probe" && bash "${SKILL}/scripts/local-proof.sh" --base $'HEAD\n```' 2>&1)"; rc=$?
+if [[ "$rc" == 2 ]] && grep -q -- "--base must be a hexadecimal commit SHA" <<<"$out"; then
+  ok "local-proof rejects Markdown injection in --base"
+else
+  bad "local-proof accepted untrusted --base content (rc=$rc)"; printf '%s\n' "$out" >&2
+fi
+rm -rf "$base_probe"
+
 e2e_edition() { # <install script> <label>
   local script="$1" label="$2" e2e out rc
   e2e="$(new_repo go/good)"
-  bash "$script" --target "$e2e" --org acme --project shop --owner jane --stack go >/dev/null 2>&1
+  bash "$script" --target "$e2e" --org acme --project shop --owner jane --stack go --yes >/dev/null 2>&1
   (cd "$e2e" && mkdir -p src docs/features && echo "# Core" >docs/features/core.md && sed -i.bak 's#src/<module>/\*\*#src/core/**#; s#docs/features/<module>.md#docs/features/core.md#' docs/docs-map.yml && rm -f docs/docs-map.yml.bak)
   git -C "$e2e" add -A && git -C "$e2e" -c user.email=t@example.com -c user.name=T commit -q -m "chore: adopt engineering rules"
   git -C "$e2e" update-ref refs/remotes/origin/main HEAD
@@ -245,7 +286,7 @@ e2e_edition "$INSTALL" "english edition"
 echo "== arabic edition (right-to-left docs must pass the same gates)"
 e2e_edition "${REPO_ROOT}/skills/engineering-rules-ar/scripts/install.sh" "arabic edition"
 arabic="$(new_repo '')"
-bash "${REPO_ROOT}/skills/engineering-rules-ar/scripts/install.sh" --target "$arabic" --stack none >/dev/null 2>&1
+bash "${REPO_ROOT}/skills/engineering-rules-ar/scripts/install.sh" --target "$arabic" --stack none --yes >/dev/null 2>&1
 grep -q "فحص الأسرار" "$arabic/AGENTS.md" && ok "arabic edition installs the Arabic AGENTS.md" || bad "arabic AGENTS.md"
 grep -q 'dir="rtl"' "$arabic/AGENTS.md" && ok "installed Arabic docs carry the RTL wrapper" || bad "rtl wrapper"
 

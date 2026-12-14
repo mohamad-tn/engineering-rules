@@ -41,7 +41,7 @@ chmod +x "$shim/sed"
 target="$(mktemp -d)"
 echo "# demo" >"$target/README.md"
 git_init "$target"
-out="$(PATH="$shim:$PATH" bash "${SKILL}/scripts/install.sh" --target "$target" --stack none --org acme --project shop --owner jane 2>&1)"; rc=$?
+out="$(PATH="$shim:$PATH" bash "${SKILL}/scripts/install.sh" --target "$target" --stack none --org acme --project shop --owner jane --yes 2>&1)"; rc=$?
 if [[ "$rc" == 0 ]] && grep -q "@jane" "$target/.github/CODEOWNERS"; then ok "installer works with BSD-style sed (no bare -i)"; else bad "BSD sed shim rc=$rc"; echo "$out" | tail -n 5 >&2; fi
 rm -rf "$target"
 # Use a tiny unpublished tree so this still runs after placeholders are filled.
@@ -71,7 +71,7 @@ if command -v go >/dev/null 2>&1; then
   run_stack "$spaced"
   if [[ "$RC" == 0 ]]; then ok "a repository path with spaces works"; else bad "spaces in path rc=$RC"; printf '%s\n' "$OUT" | tail -n 6 >&2; fi
 fi
-out="$(bash "${SKILL}/scripts/install.sh" --target "$spaced" --stack none 2>&1)"; rc=$?
+out="$(bash "${SKILL}/scripts/install.sh" --target "$spaced" --stack none --yes 2>&1)"; rc=$?
 [[ "$rc" == 0 ]] && ok "installer handles a path with spaces" || { bad "installer with spaces rc=$rc"; echo "$out" | tail -n 4 >&2; }
 rm -rf "$shim" "$(dirname "$spaced")"
 summary

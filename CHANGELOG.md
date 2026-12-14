@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Added explicit untrusted-input guidance to both skills and bounded/escaped Markdown rendering for installer plans, gate reports and local proof output.
+- Made installer writes preview-first with explicit `--yes`, made `--force` require `--yes`, and documented manual uninstall and optional local-hook removal.
+- Pinned documented skill sources and CLI versions, added SHA-256 verification for the optional release archive, and clarified the risks of mutable marketplace and release-tag references.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

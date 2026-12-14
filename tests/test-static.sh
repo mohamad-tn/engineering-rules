@@ -59,7 +59,7 @@ while IFS= read -r _f; do mjs+=("$_f"); done < <(find . \( -name '*.mjs' -o -nam
 for f in "${mjs[@]}"; do node --check "$f" || bad "node --check $f"; done
 ok "node --check on ${#mjs[@]} files"
 python3 - <<'PY' && ok "JSON and YAML files parse" || bad "JSON/YAML parse"
-import glob, json, sys
+import glob, json, re, sys
 from pathlib import Path
 import tempfile
 try:
@@ -118,6 +118,40 @@ preset = json.loads(Path("skills/engineering-rules/templates/renovate-preset.jso
 if preset.get("dependencyDashboard") != {"enabled": True}:
     print("Renovate preset must use the current dependencyDashboard object schema")
     bad += 1
+workflow_files = list(Path(".github/workflows").glob("*.yml"))
+workflow_files += [Path("skills/engineering-rules/templates/project-gates.yml"),
+                   Path("skills/engineering-rules/templates/project-gates.multi-repo.yml")]
+workflow_files += list(Path("skills/engineering-rules/templates/stacks").glob("*/ci.yml"))
+for f in workflow_files:
+    text = f.read_text(encoding="utf-8")
+    data = yaml.safe_load(text) or {}
+    if re.search(r"^\s*pull_request_target\s*:", text, re.M):
+        print("unsafe pull_request_target trigger", f)
+        bad += 1
+    permissions = data.get("permissions")
+    if not isinstance(permissions, dict) or not permissions or any(str(v).lower() == "write-all" for v in permissions.values()):
+        print("workflow must declare scoped permissions", f, permissions)
+        bad += 1
+    for permission, access in (permissions or {}).items():
+        if str(access).lower() == "write" and not (f.as_posix() == ".github/workflows/pages.yml" and permission in {"pages", "id-token"}):
+            print("workflow-level write permission is not on the Pages deployment allowlist", f, permission)
+            bad += 1
+    for job in (data.get("jobs") or {}).values():
+        for step in job.get("steps") or []:
+            run = step.get("run", "")
+            if isinstance(run, str) and "${{" in run:
+                print("pass expression values through env, not shell interpolation", f)
+                bad += 1
+    for job_name, job in (data.get("jobs") or {}).items():
+        for permission, access in (job.get("permissions") or {}).items():
+            if str(access).lower() == "write" and not (f.as_posix() == ".github/workflows/release.yml" and job_name == "publish" and permission in {"contents", "id-token", "attestations", "artifact-metadata"}):
+                print("job-level write permission is outside the release publish allowlist", f, job_name, permission)
+                bad += 1
+    for match in re.finditer(r"^\s+uses:\s*([^\s#]+)(?:\s+#\s*(.*))?$", text, re.M):
+        action, comment = match.group(1), match.group(2) or ""
+        if not re.fullmatch(r"[^@]+@[0-9a-f]{40}", action) or not re.search(r"\bv?\d+\.\d+\.\d+\b", comment):
+            print("workflow action must use a full SHA and version comment", f, action)
+            bad += 1
 release = yaml.safe_load(Path(".github/workflows/release.yml").read_text(encoding="utf-8")) or {}
 publish = (release.get("jobs") or {}).get("publish") or {}
 permissions = publish.get("permissions") or {}

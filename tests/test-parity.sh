@@ -68,8 +68,8 @@ for e, a, name in pairs:
     if name not in ALLOWED and name not in ("SKILL.md",) and name != "templates/agents/CLAUDE.md":
         # a mermaid diagram carries translated labels; every other code block must be identical
         be = [b for b in blocks(te) if not b.lstrip().startswith("flowchart")]
-        # the Arabic edition lives in skills/engineering-rules-ar: normalise that path
-        ba = [b.replace("skills/engineering-rules-ar/", "skills/engineering-rules/") for b in blocks(ta) if not b.lstrip().startswith("flowchart")]
+        # Normalise only the Arabic skill path and CLI slug; all other code stays exact.
+        ba = [b.replace("skills/engineering-rules-ar/", "skills/engineering-rules/").replace("--skill engineering-rules-ar", "--skill engineering-rules") for b in blocks(ta) if not b.lstrip().startswith("flowchart")]
         diff = [i for i, (x, y) in enumerate(zip(be, ba)) if x.strip() != y.strip()]
         check(not diff, f"code blocks differ in {name}: {diff}")
     if not name.startswith("templates/agents/") and name != "templates/CHANGELOG.md" and not name.endswith("/CHANGELOG.md"):
