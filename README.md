@@ -197,7 +197,7 @@ advisories of its deliberately old Next.js version.
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
-git -C engineering-rules checkout 76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
      --profile standard --org my-org --project my-project --owner my-handle
@@ -234,7 +234,7 @@ Optional convenience integrations can install the skill, but the marketplace and
 /plugin install engineering-rules@engineering-rules
 
 # or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42 --skill engineering-rules --yes
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules --yes
 ```
 
 The full commit SHA pins the skill source. Do not substitute a branch or moving tag for it.

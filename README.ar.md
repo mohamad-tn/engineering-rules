@@ -209,7 +209,7 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
-git -C engineering-rules checkout 76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
      --profile standard --org my-org --project my-project --owner my-handle
@@ -241,7 +241,7 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 /plugin install engineering-rules@engineering-rules
 
 # or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42 --skill engineering-rules-ar --yes
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules-ar --yes
 ```
 
 </div>

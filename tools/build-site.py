@@ -187,7 +187,7 @@ def page(lang):
 <p><a class="btn primary" href="{REPO}">{e(t['cta'])}</a><a class="btn" href="{REPO}/blob/main/{'README.ar.md' if lang == 'ar' else 'README.md'}">{e(t['cta2'])}</a></p>
 <h2>{e(t['install_label'])}</h2>
 <pre><code>git clone {REPO}.git engineering-rules
-git -C engineering-rules checkout 76ff1ae3cfa89e5644d8a04bf82188fd5dd71a42
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run from a parent directory with an existing Git checkout named my-project.
 {e(install)}
 # Review the listed file operations, then apply them explicitly.
