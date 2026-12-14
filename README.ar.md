@@ -291,6 +291,18 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 
 المزيد: [`docs/ar/how-it-works.md`](docs/ar/how-it-works.md).
 
+## أداة مرافقة اختيارية
+
+[Code Atlas](https://github.com/mohamad-tn/code-atlas) يرسم خريطة بنية المستودع لتسهيل الاستكشاف وتحليل الأثر. إنه مشروع مستقل؛ لا يثبّته engineering-rules ولا يعتمد عليه. لتثبيت مهارة الوكيل من commit إصدار `v1.7.0`:
+
+<div dir="ltr">
+
+```bash
+npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes
+```
+
+</div>
+
 ## مصمم لوكلاء الذكاء الاصطناعي
 
 المهارة صغيرة عن قصد، فيصل الوكيلَ **كل** قاعدة دون أن تمتلئ نافذة سياقه.

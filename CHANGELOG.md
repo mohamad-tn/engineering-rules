@@ -6,6 +6,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- CI parity checks now compare the English and Arabic skill file lists, declared rule IDs and skill versions.
+- Documented Code Atlas only as an optional, full-SHA-pinned companion; it is not a dependency.
+
+### Removed
+
+- Removed the unreferenced legacy `assets/build/make-site.py`; Pages and site tests use `tools/build-site.py`.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

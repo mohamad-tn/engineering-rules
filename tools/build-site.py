@@ -47,6 +47,9 @@ T = {
   before_alt="Five gates fail on the first version", after_alt="All gates pass after the rewrite",
   stacks_h="Supported stack adapters", stacks_p="Available checks vary by stack, project scripts, configuration and installed tools. Skipped, unavailable and not-applicable gates remain distinct; see the support matrix before adoption.",
   agents_h="Built for AI-assisted development", agents_p="The repository provides AGENTS.md and bridge files for Claude Code, Cursor, Codex, GitHub Copilot, Gemini and Windsurf. Agent behavior still depends on each tool and its configuration.",
+  companion_h="Optional companion", companion_lead="is an independent repository-mapping tool. It is optional and not installed by or required by engineering-rules.",
+  companion_note="Install its Agent Skill from the v1.7.0 release commit:",
+  companion_install="npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes",
   faq_h="Questions",
   faq=[("What is engineering-rules?", "An open-source Agent Skill, installer and set of reusable engineering checks. Core checks can be added to an existing Git repository; stack automation is provided for listed engines and varies by project configuration."),
        ("Do I need paid CI?", "You can run the scripts locally without a paid CI service. For team enforcement, configure your CI provider and branch protections; local output is a report, not a server-enforced status."),
@@ -80,6 +83,9 @@ T = {
   before_alt="خمس بوابات تفشل في النسخة الأولى", after_alt="كل البوابات تنجح بعد إعادة الكتابة",
   stacks_h="محركات التقنيات المدعومة", stacks_p="تختلف الفحوص المتاحة حسب التقنية وسكربتات المشروع وإعداداته والأدوات المثبّتة. تظل حالات التخطي وعدم التوفر وعدم الانطباق متميزة؛ راجع مصفوفة الدعم قبل التبنّي.",
   agents_h="مصمم للتطوير بمساعدة الذكاء الاصطناعي", agents_p="يوفر المستودع ملف AGENTS.md وملفات ربط لـ Claude Code وCursor وCodex وGitHub Copilot وGemini وWindsurf. ويظل سلوك الوكيل معتمدًا على الأداة وإعداداتها.",
+  companion_h="أداة مرافقة اختيارية", companion_lead="أداة مستقلة لرسم خريطة المستودع. وهي اختيارية، ولا يثبتها engineering-rules ولا يعتمد عليها.",
+  companion_note="لتثبيت مهارة الوكيل من commit إصدار v1.7.0:",
+  companion_install="npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes",
   faq_h="أسئلة",
   faq=[("ما هو engineering-rules؟", "مهارة وكيل ومثبّت ومجموعة فحوص هندسية مفتوحة المصدر. يمكن إضافة الفحوص الأساسية إلى مستودع Git قائم؛ أما أتمتة التقنيات فتتوفر للمحركات المدرجة وتختلف حسب إعداد المشروع."),
        ("هل أحتاج CI مدفوعًا؟", "يمكنك تشغيل السكربتات محليًا دون خدمة CI مدفوعة. وللإنفاذ على مستوى الفريق، أعدّ CI وحماية الفروع؛ فالنتيجة المحلية تقرير وليست حالة يفرضها الخادم."),
@@ -200,6 +206,8 @@ bash .github/scripts/local-proof.sh</code></pre>
 <img src="{asset}demo-after.svg" alt="{e(t['after_alt'])}" width="1000" height="330" loading="lazy">
 <h2>{e(t['stacks_h'])}</h2><p>{e(t['stacks_p'])}</p><ul class="chips">{stacks}</ul>
 <h2>{e(t['agents_h'])}</h2><p>{e(t['agents_p'])}</p>
+<h2>{e(t['companion_h'])}</h2><p><a href="https://github.com/mohamad-tn/code-atlas">Code Atlas</a> {e(t['companion_lead'])}</p>
+<p>{e(t['companion_note'])}</p><pre><code>{e(t['companion_install'])}</code></pre>
 <h2>{e(t['faq_h'])}</h2>{faq}
 <h2>{e(t['resources_h'])}</h2><ul>{resources}</ul>
 </main>

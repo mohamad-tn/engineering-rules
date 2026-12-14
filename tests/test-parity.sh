@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The Arabic edition must mirror the English one: same files, same scripts (byte
-# for byte), same sections, tables and code blocks. Only prose is translated.
+# The Arabic edition must mirror the English one: same files, rule IDs and versions;
+# same scripts (byte for byte), sections, tables and code blocks. Only prose is translated.
 # shellcheck disable=SC2181
 set -uo pipefail
 
@@ -34,6 +34,33 @@ def check(cond, msg):
 
 fe, fa = files(en), files(ar)
 check(fe == fa, f"file lists differ: only-en={sorted(set(fe)-set(fa))[:5]} only-ar={sorted(set(fa)-set(fe))[:5]}")
+
+def read_text(path):
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+version_en = read_text(en / "VERSION").strip()
+version_ar = read_text(ar / "VERSION").strip()
+version_re = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
+check(bool(version_re.fullmatch(version_en)) and version_en == version_ar,
+      f"VERSION differs or is invalid: en={version_en!r} ar={version_ar!r}")
+
+def declared_rule_ids(path):
+    return [m.group(1) for line in read_text(path).splitlines()
+            if (m := re.match(r"\|\s*([A-Z][A-Z0-9]*\d+)\s*\|", line))]
+
+ids_en = declared_rule_ids(en / "references/rules-index.md")
+ids_ar = declared_rule_ids(ar / "references/rules-index.md")
+check(bool(ids_en) and ids_en == ids_ar and len(ids_en) == len(set(ids_en)),
+      f"rule IDs differ or repeat: en={ids_en} ar={ids_ar}")
+
+def skill_frontmatter_version(path):
+    text = read_text(path)
+    match = re.search(r"(?m)^[ \t]+version:\s*[\"']?([^\"'\s]+)[\"']?\s*$", text)
+    return match.group(1) if match and version_re.fullmatch(match.group(1)) else ""
+
+check(skill_frontmatter_version(en / "SKILL.md") == version_en
+      and skill_frontmatter_version(ar / "SKILL.md") == version_ar,
+      "SKILL.md frontmatter versions do not match their VERSION files")
 
 # Translated, tool-facing prose files: everything else must be byte-identical.
 TEXT = (".md", ".mdc")

@@ -291,6 +291,14 @@ More in [`docs/project-types.md`](docs/project-types.md).
 
 Read more: [`docs/how-it-works.md`](docs/how-it-works.md).
 
+## Optional companion
+
+[Code Atlas](https://github.com/mohamad-tn/code-atlas) maps repository structure for focused onboarding and impact analysis. It is a separate project; engineering-rules neither installs nor depends on it. To install its Agent Skill from the v1.7.0 release commit:
+
+```bash
+npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes
+```
+
 ## Built for AI agents
 
 The skill is deliberately small, so an agent receives **every** rule without filling its context window.
