@@ -6,6 +6,16 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Release plan
+
+- The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. Keep the tag unchanged. The next planned release is `v1.2.1`; carry forward the changes recorded under `[1.2.0]`.
+- PR #19 remains open and unmerged. Include its pinned hadolint/OpenTofu `PATH` fix before releasing only if PR #19 merges.
+- PRs #20 and #21 are open Dependabot updates. Include them only if they merge before the release; neither is in `main` now.
+
+### Changed
+
+- Updated pinned GitHub Actions for Ruby, Go, and .NET CI (#1–#3, #12), and synchronized markdownlint tooling to 0.24.2 (#16).
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
