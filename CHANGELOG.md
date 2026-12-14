@@ -6,6 +6,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Release verification now waits only for the required same-commit CI gates; optional experimental jobs can fail, remain in progress, or be cancelled without blocking release evidence. Required stack-gate SKIP detection remains enforced.
+- Documentation-only changes continue to run every required gate but skip optional experimental platform/toolchain jobs. CI reuses pinned npm and Python dependency caches; superseded PR runs continue to be cancelled.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

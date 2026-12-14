@@ -150,6 +150,7 @@ PY
 echo "== release packaging"
 python3 tests/test-release-package.py || bad "release package build and verification"
 python3 tests/test-release-checks.py || bad "release CI evidence validation"
+python3 tests/test-ci-change-scope.py || bad "CI docs-only path classification"
 echo "== maintenance script safety"
 python3 tests/test-maintenance.py || bad "publish preparation and Arabic synchronization safety"
 
