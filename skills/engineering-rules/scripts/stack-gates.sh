@@ -274,7 +274,6 @@ verdict="$(awk -F'\t' -v require="$require" '
   }' "$STACK_RESULTS" 2>"${STACK_RESULTS}.rows")"
 
 failures="${verdict##*$'\n'}"
-missing="$(grep -c '^REQUIRED' <<<"$verdict" || true)"
 
 sanitizer="${here}/markdown-sanitize.mjs"
 if [[ ! -f "$sanitizer" ]] || ! command -v node >/dev/null 2>&1; then
