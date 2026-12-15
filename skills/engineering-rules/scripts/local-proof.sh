@@ -137,7 +137,7 @@ export BASE_SHA="$base" HEAD_SHA="$head_sha" PR_TITLE="$title" PR_LABELS_JSON="$
 
 # Secret scan.
 if gitleaks_bin="$(bash "${here}/ensure-tool.sh" gitleaks 2>/dev/null)"; then
-  gate "Secret scan" "gitleaks-scan.sh" bash "${here}/gitleaks-scan.sh" .gitleaks.toml "$gitleaks_bin"
+  gate "Secret scan" "gitleaks-scan.sh" bash "${here}/gitleaks-scan.sh" "${GITLEAKS_CONFIG:-.gitleaks.toml}" "$gitleaks_bin"
 else
   not_run "Secret scan" "gitleaks-scan.sh" "gitleaks not installed or not pinned"
 fi

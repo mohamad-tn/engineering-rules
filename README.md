@@ -241,6 +241,8 @@ Every file stands alone. Take only `gitleaks.toml`, or only the PR-size script, 
 CI runs the same scripts: [`project-gates.yml`](skills/engineering-rules/templates/project-gates.yml)
 for the core gates and one small workflow per stack in
 [`templates/stacks/`](skills/engineering-rules/templates/stacks).
+For a reusable composite action and ready workflow template, see the
+[GitHub Action guide](docs/github-action.md).
 
 ## What is inside
 

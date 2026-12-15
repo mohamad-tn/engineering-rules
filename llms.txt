@@ -22,6 +22,7 @@
 - [Adoption guide](docs/adoption-guide.md): new repositories, legacy repositories, monorepos, several repositories
 - [Any kind of project](docs/project-types.md)
 - [CI providers](docs/ci-providers.md): GitHub Actions, GitLab, Bitbucket, Jenkins, or none
+- [Reusable GitHub Action](docs/github-action.md): composite action inputs, workflow template, security, and limitations
 - [Testing](docs/testing.md): which toolchains are exercised for real
 - [FAQ](docs/faq.md)
 

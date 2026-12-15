@@ -251,6 +251,8 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 | **مسؤول المشروع** | أبقِ `AGENTS.md` و`docs/rules-compliance.md` صادقين: كل قاعدة «مفروضة» أو «مراجَعة» أو «تشغيلية» أو **«مخططة»**. |
 
 الـ CI يشغّل السكربتات نفسها: [`project-gates.yml`](skills/engineering-rules-ar/templates/project-gates.yml) للبوابات الأساسية، وworkflow صغير لكل تقنية في [`templates/stacks/`](skills/engineering-rules-ar/templates/stacks).
+لإجراء مركّب قابل لإعادة الاستخدام وقالب سير عمل جاهز، راجع
+[دليل GitHub Action](docs/ar/github-action.md).
 
 ## ماذا بالداخل
 
