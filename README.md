@@ -258,7 +258,8 @@ such as `bundle-scan`, `secrets-files`, `migrations`, `mod-tidy`.
 **Also**: a rules file starter, PR template, CODEOWNERS, pre-commit hook, Renovate preset, ADR and
 runbook templates, a phase-gate checklist, a delivery-continuity plan (what to do when CI is down),
 bridge files for AI assistants, and an optional [domain add-on](skills/engineering-rules/references/domain-optional.md)
-for location-based, multi-country and marketplace products.
+for location-based, multi-country and marketplace products. See [why each rule matters, with good
+and bad examples](skills/engineering-rules/references/rule-examples.md).
 
 ## Works with any idea, not only one kind of product
 

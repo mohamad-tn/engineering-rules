@@ -66,6 +66,7 @@ metadata:
 |---|---|
 | حلقة التسليم، الأدوار، حماية الفرع | `references/workflow.md` |
 | كل قاعدة ونطاقها وفحصها وحالتها | `references/rules-index.md` |
+| سبب كل قاعدة مع مثال صحيح وآخر غير صحيح | `references/rule-examples.md` |
 | تشغيل البوابات محليًا ولصق الإثبات | `references/local-proof.md` |
 | ماذا تفعل عند فشل بوابة | `references/fixing-failures.md` |
 | قائمة بوابة المرحلة | `references/phase-gate.md` |

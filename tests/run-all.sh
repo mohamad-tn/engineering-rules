@@ -43,6 +43,7 @@ run demo bash "${here}/test-demo.sh"
 run parity bash "${here}/test-parity.sh"
 run context bash "${here}/test-context.sh"
 run static bash "${here}/test-static.sh"
+run static python3 "${here}/test-rule-examples.py"
 echo
 if ((failed)); then echo "TESTS FAILED"; exit 1; fi
 echo "ALL TESTS PASSED"

@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Item 7d: bilingual why/good/bad examples for universal, stack and optional domain rules, with an indexed reference and coverage test.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

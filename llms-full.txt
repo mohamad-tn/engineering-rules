@@ -73,6 +73,7 @@ advise, review or change anything, and never reconstruct the rules from memory.
 |---|---|
 | The delivery loop, roles, branch protection | `references/workflow.md` |
 | Every rule, scope, check and status | `references/rules-index.md` |
+| Why each rule matters, with good and bad examples | `references/rule-examples.md` |
 | Run the gates locally and paste proof | `references/local-proof.md` |
 | What to do when a gate fails | `references/fixing-failures.md` |
 | Phase gate checklist | `references/phase-gate.md` |
@@ -199,6 +200,9 @@ lives:
 - **Stack**: only if you use that stack. Detail is in [`stacks/`](stacks/README.md).
 - **Domain**: only for location-based, multi-country or on-demand marketplace
   products. Detail is in [`domain-optional.md`](domain-optional.md). Never part of the default path.
+
+For each rule's reason and good/bad examples, see [`rule-examples.md`](rule-examples.md).
+Optional domain rules include their examples in `domain-optional.md`.
 
 **Status.** *Enforced*: a script fails the pull request. *Implemented*: the tool
 exists but is not wired as a required check until you do it. *Review*: a reviewer
