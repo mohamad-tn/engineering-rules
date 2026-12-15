@@ -12,6 +12,9 @@ Task: `<task id or link>`
 
 - [ ] Tests cover the behavior and fail without the change
 - [ ] Gates pass (CI, or the local proof below)
+- [ ] Verification lists the exact test command and required setup, with real outcomes; each `SKIP` or `NOT RUN` has a reason
+- [ ] Changed files match the agreed scope; explain any extra files
+- [ ] Any test changes are explained and do not remove assertions or skip checks just to get a green result
 - [ ] Docs changed with the code; `CHANGELOG.md` has an entry (not needed for `chore`, `ci`, `test`)
 - [ ] No secret, token, private host or personal data added
 - [ ] New dependency, rule deviation or new pattern has an ADR: `<link>` or "not needed"

@@ -20,6 +20,7 @@
 
 - [How it works](docs/how-it-works.md)
 - [Adoption guide](docs/adoption-guide.md): new repositories, legacy repositories, monorepos, several repositories
+- [Research roadmap](ROADMAP.md): sourced developer pain points and proposed priorities
 - [Any kind of project](docs/project-types.md)
 - [CI providers](docs/ci-providers.md): GitHub Actions, GitLab, Bitbucket, Jenkins, or none
 - [Testing](docs/testing.md): which toolchains are exercised for real
@@ -28,5 +29,6 @@
 ## Optional
 
 - [Arabic edition](README.ar.md)
+- [Arabic roadmap](ROADMAP.ar.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

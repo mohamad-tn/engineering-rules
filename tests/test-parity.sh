@@ -55,6 +55,7 @@ def stats(t):
 ALLOWED = {"templates/PULL_REQUEST_TEMPLATE.md"}
 pairs = [(en / f, ar / f, f) for f in fe if f.endswith(".md") and f in fa]
 pairs += [(root / "README.md", root / "README.ar.md", "README")]
+pairs += [(root / "ROADMAP.md", root / "ROADMAP.ar.md", "ROADMAP")]
 pairs += [(root / "docs" / p.name, p, f"docs/{p.name}") for p in sorted((root / "docs/ar").glob("*.md"))]
 for e, a, name in pairs:
     if not e.exists():
@@ -81,6 +82,10 @@ for p in sorted((root / "docs").glob("*.md")):
 # frontmatter names
 check(re.search(r"^name: engineering-rules$", (en / "SKILL.md").read_text(), re.M) is not None, "English SKILL name")
 check(re.search(r"^name: engineering-rules-ar$", (ar / "SKILL.md").read_text(encoding="utf-8"), re.M) is not None, "Arabic SKILL name")
+en_pr = (en / "templates/PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+ar_pr = (ar / "templates/PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+check(all(s in en_pr for s in ("exact test command", "required setup", "`SKIP`", "`NOT RUN`", "agreed scope", "do not remove assertions")), "English PR evidence checklist")
+check(all(s in ar_pr for s in ("أمر الاختبار الدقيق", "إعداده المطلوب", "`SKIP`", "`NOT RUN`", "النطاق المتفق عليه", "لا تحذف تأكيدات")), "Arabic PR evidence checklist")
 for pr in problems:
     print("  FAIL ", pr)
 print(f"  {'FAIL' if problems else 'PASS'}  parity: {checks} checks, {len(problems)} problem(s)")

@@ -367,6 +367,7 @@ More questions: [`docs/faq.md`](docs/faq.md).
 
 ## Roadmap and honest limits
 
+- For sourced developer pain points and proposed priorities, see the [research roadmap](ROADMAP.md).
 - More engines (Kotlin Multiplatform, Elixir, Scala, Deno, Bazel) are welcome: see [CONTRIBUTING](CONTRIBUTING.md#add-a-stack).
 - Architecture tests, migration linting, container build proofs and time-zone matrices are **Planned**: the guide describes them but they depend on your code and database, so they are not turnkey gates.
 - Flutter and Java gates are verified at the command level here, and the repository CI has jobs that run them with real toolchains. Those jobs are marked experimental until they stay green on GitHub.

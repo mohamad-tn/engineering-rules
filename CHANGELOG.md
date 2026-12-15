@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Added a sourced bilingual roadmap and an explicit test-evidence, scope and test-integrity checklist to both installed pull-request templates.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
