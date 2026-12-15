@@ -55,6 +55,7 @@ def stats(t):
 ALLOWED = {"templates/PULL_REQUEST_TEMPLATE.md"}
 pairs = [(en / f, ar / f, f) for f in fe if f.endswith(".md") and f in fa]
 pairs += [(root / "README.md", root / "README.ar.md", "README")]
+pairs += [(root / "ACCESSIBILITY.md", root / "ACCESSIBILITY.ar.md", "ACCESSIBILITY")]
 pairs += [(root / "docs" / p.name, p, f"docs/{p.name}") for p in sorted((root / "docs/ar").glob("*.md"))]
 for e, a, name in pairs:
     if not e.exists():

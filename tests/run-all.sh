@@ -41,6 +41,7 @@ run portability bash "${here}/test-portability.sh"
 run adoption bash "${here}/test-adoption.sh"
 run demo bash "${here}/test-demo.sh"
 run parity bash "${here}/test-parity.sh"
+run core python3 "${here}/test-accessibility.py"
 run context bash "${here}/test-context.sh"
 run static bash "${here}/test-static.sh"
 echo

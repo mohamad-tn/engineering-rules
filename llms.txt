@@ -28,5 +28,7 @@
 ## Optional
 
 - [Arabic edition](README.ar.md)
+- [Accessibility statement](ACCESSIBILITY.md)
+- [Arabic accessibility statement](ACCESSIBILITY.ar.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

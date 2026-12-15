@@ -349,6 +349,8 @@ bash tests/run-all.sh
 Some toolchains cannot run everywhere; the exact matrix, and which parts run for real, is in
 [`docs/testing.md`](docs/testing.md). The repository's own CI runs the suites on GitHub.
 
+See [ACCESSIBILITY.md](ACCESSIBILITY.md) and [its Arabic edition](ACCESSIBILITY.ar.md) for the verified support of both landing pages.
+
 ## FAQ
 
 **Do I need an AI assistant to use it?** No. It is useful for any team; the assistant files and the skill are extras.

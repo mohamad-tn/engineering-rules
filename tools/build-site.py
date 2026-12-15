@@ -27,6 +27,7 @@ STACKS = ["Node.js", "Next.js", "React", "React Native", "Vue", "Angular", "Svel
 T = {
  "en": dict(
   lang="en", dir="ltr", path="/", other="/ar/", other_label="العربية",
+  skip="Skip to main content", nav_label="Language and site navigation",
   title="Engineering rules for AI coding agents and CI | engineering-rules",
   desc="Open-source engineering guardrails for AI coding agents and human teams: secret scanning, pull-request checks, documentation rules and stack-specific test/build workflows. Run locally or in CI.",
   h1="Practical engineering guardrails for AI-assisted and human-written code.",
@@ -56,10 +57,11 @@ T = {
        ("Is there an Arabic edition?", "Yes. A full Arabic edition of the skill, the README and the guides ships in the same repository.")],
   foot="MIT licensed. Created and maintained by Mohamad Tonbary. Plain bash and Node; no hosted service or tracking.",
   resources_h="Explore the documentation",
-  resources=[("Adoption guide", "docs/adoption-guide.md"), ("Supported stacks", "skills/engineering-rules/references/stacks/README.md"), ("CI provider examples", "docs/ci-providers.md"), ("Security policy", "SECURITY.md")],
+  resources=[("Adoption guide", "docs/adoption-guide.md"), ("Supported stacks", "skills/engineering-rules/references/stacks/README.md"), ("CI provider examples", "docs/ci-providers.md"), ("Security policy", "SECURITY.md"), ("Accessibility statement", "ACCESSIBILITY.md")],
  ),
  "ar": dict(
   lang="ar", dir="rtl", path="/ar/", other="/", other_label="English",
+  skip="تخطّ إلى المحتوى الرئيسي", nav_label="التنقل بين اللغة والموقع",
   title="قواعد هندسية لوكلاء البرمجة وCI | engineering-rules",
   desc="حواجز هندسية مفتوحة المصدر لوكلاء البرمجة وفرق التطوير: فحص الأسرار، وضوابط طلبات الدمج، والوثائق، وفحوص الاختبار والبناء بحسب التقنية. شغّلها محليًا أو اربطها بـ CI.",
   h1="حواجز هندسية عملية للكود المدعوم بالذكاء الاصطناعي والكود البشري.",
@@ -89,14 +91,18 @@ T = {
        ("هل توجد نسخة عربية؟", "نعم. نسخة عربية كاملة من المهارة وملف README والأدلة في المستودع نفسه.")],
   foot="رخصة MIT. أنشأه ويديره Mohamad Tonbary. سكربتات bash وNode، بلا خدمة مستضافة أو تتبّع.",
   resources_h="استكشف الوثائق",
-  resources=[("دليل التبنّي", "docs/ar/adoption-guide.md"), ("التقنيات المدعومة", "skills/engineering-rules-ar/references/stacks/README.md"), ("أمثلة مزوّدي CI", "docs/ar/ci-providers.md"), ("سياسة الأمان", "SECURITY.md")],
+  resources=[("دليل التبنّي", "docs/ar/adoption-guide.md"), ("التقنيات المدعومة", "skills/engineering-rules-ar/references/stacks/README.md"), ("أمثلة مزوّدي CI", "docs/ar/ci-providers.md"), ("سياسة الأمان", "SECURITY.md"), ("إمكانية الوصول", "ACCESSIBILITY.ar.md")],
  ),
 }
 
 CSS = """
 :root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--card:#f6f8fa;--line:#d1d9e0;--accent:#1a7f37;--accent2:#0969da}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#161b22;--line:#30363d;--accent:#3fb950;--accent2:#79c0ff}}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#161b22;--line:#30363d;--accent:#238636;--accent2:#79c0ff}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.skip-link{position:absolute;top:0;inset-inline-start:20px;z-index:10;transform:translateY(-150%);padding:10px 14px;background:var(--bg);border:2px solid var(--accent2);border-radius:8px;color:var(--fg)}
+.skip-link:focus-visible{transform:translateY(0)}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,Segoe UI,Helvetica,Arial,"Noto Naskh Arabic","Noto Sans Arabic",sans-serif}
 a{color:var(--accent2)}main,header,footer{max-width:1040px;margin:0 auto;padding:0 20px}
 nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:600}
@@ -180,8 +186,9 @@ def page(lang):
 <style>{CSS}</style>
 </head>
 <body>
-<header><nav><span>engineering-rules</span><span><a href="{'ar/' if lang == 'en' else '../'}">{e(t['other_label'])}</a> · <a href="{REPO}">GitHub</a></span></nav></header>
-<main>
+<a class="skip-link" href="#main">{e(t['skip'])}</a>
+<header><nav aria-label="{e(t['nav_label'])}"><span>engineering-rules</span><span><a href="{'ar/' if lang == 'en' else '../'}">{e(t['other_label'])}</a> · <a href="{REPO}">GitHub</a></span></nav></header>
+<main id="main" tabindex="-1">
 <h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 <p><a class="btn primary" href="{REPO}">{e(t['cta'])}</a><a class="btn" href="{REPO}/blob/main/{'README.ar.md' if lang == 'ar' else 'README.md'}">{e(t['cta2'])}</a></p>

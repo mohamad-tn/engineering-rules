@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Keyboard skip links, visible focus styling, reduced-motion handling, contrast-safe dark-theme button color, and bilingual accessibility statements for the generated landing pages.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
