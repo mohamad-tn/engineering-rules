@@ -25,6 +25,8 @@ which tools are installed.
 bash skills/engineering-rules/scripts/install.sh --target ./my-project
 ```
 
+For a review-first setup, add `--profile auto --dry-run` to preview the detected stacks, selected profile and planned files without writing anything. Rerun without `--dry-run` to apply the plan.
+
 It detects supported stacks (Node.js, Next.js, React, React Native, Vue, Angular, .NET, Laravel,
 Flutter, Python, Java, Go, Rust, Ruby, Swift, C/C++, Terraform and Docker) and installs a starter
 set of checks without overwriting existing files by default. Core checks are stack-independent;
@@ -193,16 +195,20 @@ advisories of its deliberately old Next.js version.
 git clone https://github.com/mohamad-tn/engineering-rules.git
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --profile auto --dry-run
+# Review the selection and file plan, then apply it:
+bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
+     --profile auto --org my-org --project my-project --owner my-handle
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
 bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT RUN or SKIPPED result
 ```
 
-Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
+Options: `--profile lite|standard|strict|auto`, `--stack auto|none|node,go,...`,
 `--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
 Nothing is overwritten unless you pass `--force`.
+`auto` chooses `lite` if no supported stack is detected and `standard` otherwise; `strict` remains a deliberate choice.
 
 Running the documentation gate requires Node.js 22 or newer and the Renovate configuration gate Node.js 24.22.3 or newer, plus npm.
 The first run installs the exact versions pinned in `.github/tool-pins.env` into a user cache (never into your repository); later runs reuse that cache.
@@ -253,7 +259,7 @@ feature-flag expiry · PR size.
 such as `bundle-scan`, `secrets-files`, `migrations`, `mod-tidy`.
 
 **Profiles**: `lite` (solo and prototypes: secrets, dependencies, tests) · `standard` (default) ·
-`strict` (teams and public libraries: every gate, lower size limits).
+`strict` (teams and public libraries: every gate, lower size limits). The optional `auto` selector previews and chooses `lite` without a supported stack or `standard` with one; it never infers `strict`.
 
 **Also**: a rules file starter, PR template, CODEOWNERS, pre-commit hook, Renovate preset, ADR and
 runbook templates, a phase-gate checklist, a delivery-continuity plan (what to do when CI is down),

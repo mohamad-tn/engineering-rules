@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `install.sh --profile auto` detects supported stacks and conservatively selects `lite` or `standard`; `--dry-run` previews the selected profile and planned files before writing.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

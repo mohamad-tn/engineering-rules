@@ -44,7 +44,7 @@ metadata:
 
 | الطلب | افعل هذا |
 |---|---|
-| «جهّز العملية في هذا المستودع» | شغّل `scripts/install.sh --target <المستودع>`؛ املأ الأماكن المحجوزة؛ شغّل `doctor.sh` ثم `local-proof.sh`. |
+| «جهّز العملية في هذا المستودع» | شغّل `scripts/install.sh --target <المستودع> --profile auto --dry-run`؛ راجع خطة التقنية والنمط والملفات؛ أعد التشغيل دون `--dry-run` للتطبيق؛ ثم شغّل `doctor.sh` و`local-proof.sh`. |
 | «شغّل فحوص هذا المشروع» | شغّل `stack-gates.sh`؛ هو يكتشف التقنية (`Node` و`Next.js` و`React` و`.NET` و`Laravel` و`Flutter` و`Python` و`Java` و`Go` و`Rust` و`Ruby`) ويشغّل بواباتها. |
 | «أضف قاعدة» | راجع `references/rules-index.md` أولًا. أضفها إلى `AGENTS.md`، وأضف صفًا إلى `docs/rules-compliance.md` بحالة صادقة، واكتب ADR. |
 | «راجع طلب الدمج هذا» | تحقق من تعريف الإنجاز في القالب، وصفوف البوابات، وأن وسوم الاستثناء لها سبب مكتوب. |
@@ -77,6 +77,6 @@ metadata:
 
 ## التبنّي في فقرة واحدة
 
-من جذر المستودع الهدف شغّل `bash <المهارة>/scripts/install.sh --target . --profile standard`؛ ثم املأ الأماكن المحجوزة (المالكون، حدود الحجم، خريطة الوثائق، مزوّد الـ CI، تثبيت الأدوات)؛ وشغّل `bash .github/scripts/doctor.sh` ثم `bash .github/scripts/local-proof.sh`؛ وافتح أول طلب دمج مع لصق الإثبات.
+من جذر المستودع الهدف شغّل `bash <المهارة>/scripts/install.sh --target . --profile auto --dry-run`، وراجع الخطة، ثم أعد التشغيل دون `--dry-run` للتطبيق؛ املأ الأماكن المحجوزة (المالكون، حدود الحجم، خريطة الوثائق، مزوّد الـ CI، تثبيت الأدوات)؛ وشغّل `bash .github/scripts/doctor.sh` ثم `bash .github/scripts/local-proof.sh`؛ وافتح أول طلب دمج مع لصق الإثبات.
 
 </div>

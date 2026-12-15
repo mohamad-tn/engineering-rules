@@ -19,7 +19,7 @@
 ## Guides
 
 - [How it works](docs/how-it-works.md)
-- [Adoption guide](docs/adoption-guide.md): new repositories, legacy repositories, monorepos, several repositories
+- [Adoption guide](docs/adoption-guide.md): Smart init profile preview, new and legacy repositories, monorepos, several repositories
 - [Any kind of project](docs/project-types.md)
 - [CI providers](docs/ci-providers.md): GitHub Actions, GitLab, Bitbucket, Jenkins, or none
 - [Testing](docs/testing.md): which toolchains are exercised for real

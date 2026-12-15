@@ -26,6 +26,8 @@ bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project
 
 </div>
 
+لتهيئة تبدأ بالمراجعة، أضف `--profile auto --dry-run` لمعاينة التقنيات المكتشفة والنمط المختار والملفات المخطط كتابتها دون أي كتابة. أعد تشغيل الأمر دون `--dry-run` لتطبيق الخطة.
+
 يكتشف التقنيات المدعومة (`Node.js` و`Next.js` و`React` و`React Native` و`Vue` و`Angular` و`.NET` و`Laravel` و`Flutter` و`Python` و`Java` و`Go` و`Rust` و`Ruby` و`Swift` و`C/C++` و`Terraform` و`Docker`) ويضيف مجموعة أولية من الفحوص دون الكتابة فوق الملفات الموجودة افتراضيًا. الفحوص الأساسية مستقلة عن التقنية؛ أما بوابات كل تقنية فتختلف حسب المحرك وإعدادات المشروع. ولا يُعرض غياب محرك تقنية مدعوم على أنه نجاح.
 
 > **اصطلاح الكتابة في هذه النسخة:** الأوامر وأسماء الملفات والأدوات والأطر تُكتب بخط الكود وتبقى بالإنجليزية. والمصطلحات الإنجليزية داخل الجمل توضع بين أقواس بعد المقابل العربي. ملفات المساهمة والأمان (`CONTRIBUTING.md` و`SECURITY.md`) بالإنجليزية.
@@ -206,7 +208,10 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 git clone https://github.com/mohamad-tn/engineering-rules.git
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --profile auto --dry-run
+# Review the selection and file plan, then apply it:
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
+     --profile auto --org my-org --project my-project --owner my-handle
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
@@ -215,7 +220,7 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 
 </div>
 
-الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
+الخيارات: `--profile lite|standard|strict|auto` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. يختار `auto` النمط `lite` إذا لم تُكتشف تقنية مدعومة، و`standard` خلاف ذلك؛ ويبقى `strict` اختيارًا متعمدًا. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
 
 تتطلب بوابة الوثائق Node.js 22 أو أحدث، وتتطلب بوابة إعداد Renovate وجود Node.js 24.22.3 أو أحدث، مع npm. في أول تشغيل تُثبَّت الإصدارات الدقيقة المحددة في `.github/tool-pins.env` في كاش المستخدم (وليس داخل مستودعك)؛ وتُعاد الاستفادة من الكاش لاحقًا.
 
@@ -258,7 +263,7 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 
 **بوابات التقنية** (لكل تقنية): `deps` · `format` · `lint` · `types` · `test` · `build` · `audit` · وإضافية مثل `bundle-scan` و`secrets-files` و`migrations` و`mod-tidy`.
 
-**الأنماط (Profiles)**: `lite` (العمل الفردي والنماذج الأولية: الأسرار والاعتمادات والاختبارات) · `standard` (الافتراضي) · `strict` (الفرق والمكتبات العامة: كل البوابات وحدود حجم أقل).
+**الأنماط (Profiles)**: `lite` (العمل الفردي والنماذج الأولية: الأسرار والاعتمادات والاختبارات) · `standard` (الافتراضي) · `strict` (الفرق والمكتبات العامة: كل البوابات وحدود حجم أقل). ويختار `auto` بين `lite` و`standard` فقط؛ ولا يستنتج `strict`.
 
 **وأيضًا**: قالب ملف القواعد، وقالب طلب الدمج، وCODEOWNERS، وخطاف pre-commit، وإعداد Renovate مشترك، وقوالب سجلات القرارات (ADR) والأدلة التشغيلية، وقائمة بوابة المرحلة، وخطة استمرارية التسليم (ماذا تفعل عند تعطل الـ CI)، وملفات ربط لمساعدي الذكاء الاصطناعي، و[ملحق مجال](skills/engineering-rules-ar/references/domain-optional.md) اختياري لمنتجات الموقع الجغرافي والعمل في أكثر من دولة والأسواق.
 

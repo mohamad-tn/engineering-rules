@@ -10,6 +10,16 @@
 
 The profile is a small file, `.github/engineering-rules.env`. Edit any value later.
 
+## Smart init preview
+
+Preview a conservative profile choice and the exact files the installer plans to write:
+
+```bash
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile auto --dry-run
+```
+
+`auto` selects `lite` when no supported stack is detected, and `standard` when one or more supported stacks are detected. It never guesses `strict`, because regulatory or security requirements cannot be inferred reliably; choose `--profile strict` deliberately. Stack-detection errors stop the automatic selection before any writes. Review the preview, then rerun the same command without `--dry-run` to apply it. Existing files remain protected unless `--force` is passed.
+
 ## A new repository
 
 ```bash
