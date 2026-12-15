@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Reworked the English and Arabic README, profile guides, and static site with a short quick start, AI-agent and no-agent examples, profile-selection guidance, badge explanations, and limitations. Pages now redeploys when `docs/` changes.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

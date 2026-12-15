@@ -4,7 +4,7 @@
 
 ## Start here
 
-- [README](README.md): the problem, a real before/after demo, quick start
+- [README](README.md): the problem, a real before/after demo, a 60-second quick start, profile guidance, and honest limitations
 - [Skill entry point](skills/engineering-rules/SKILL.md): what an agent does and the hard rules
 - [The binding rules](skills/engineering-rules/templates/AGENTS.md): the short rules file installed in a repository
 - [Everything in one file](llms-full.txt): skill, rules, rule index, stack list and fix recipes

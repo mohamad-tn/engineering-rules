@@ -43,6 +43,37 @@ T = {
             ("Work in small tasks", "About one pull request per task, around 400 changed lines.", None),
             ("Prove it", "Runs configured checks and prints a proof block; missing or skipped checks are reported, not counted as passes.", "bash .github/scripts/local-proof.sh"),
             ("A human merges", "Assistants never merge. A gate that did not run is never a pass.", None)],
+  quick_h="Start in 60 seconds", quick_p="From a parent directory, with ./my-project already checked out as a Git repository. First use can take longer if pinned tools need to be downloaded.",
+  quick_code="""git clone https://github.com/mohamad-tn/engineering-rules.git
+bash engineering-rules/skills/engineering-rules/scripts/install.sh \\
+  --target ./my-project --profile standard --dry-run
+bash engineering-rules/skills/engineering-rules/scripts/install.sh \\
+  --target ./my-project --profile standard
+cd my-project
+bash .github/scripts/doctor.sh
+# Review and commit the adoption, then run:
+bash .github/scripts/local-proof.sh""",
+  why_h="Why not just ask an AI to review?", why_p="An AI assistant can explain code and spot context-specific risks, but its review may vary and can miss defects. Configured gates apply deterministic checks on each run. A required CI check fails if it fails or cannot run; branch protection must require that status to block merges. Network-dependent commands can still vary.",
+  why_cards=[("Repeatable checks", "The same configured scripts run locally and in CI. Results are repeatable for the same inputs and tool versions, though external services and project commands can vary."),
+             ("Local secret scan", "In local mode, the built-in secret scan runs on your machine; engineering-rules has no service that receives the scanned source or secrets. Project commands and optional tools can still make network requests."),
+             ("A baseline, not a verdict", "A passing run does not prove the software correct or secure. Human review and application-specific testing still matter.")],
+  use_h="Use it with or without an AI agent",
+  use_cards=[("Without an agent", "Run the setup doctor, review its report, then run the proof after committing the adoption.", "bash .github/scripts/doctor.sh\\nbash .github/scripts/local-proof.sh"),
+             ("With an agent", "Ask it to read AGENTS.md, make a scoped change, run the gates, and report every NOT RUN result.", "Read AGENTS.md. Fix issue 42. Run local-proof and report the commit and every gate result. Do not treat a skipped check as a pass.")],
+  profiles_h="Choose a profile",
+  profiles=[("lite", "Solo work, prototypes, small internal tools. Requires dependency and test gates; uses a smaller documentation and stack-gate set."),
+            ("standard", "The default for teams and most applications. Requires dependency, test, and build gates with standard documentation and audit settings."),
+            ("strict", "Public libraries and security-sensitive or regulated projects. Requires strict stack checks, lints all Markdown, and uses tighter change-size and audit thresholds.")],
+  badges_h="Project links and badges",
+  badges=[("CI workflow", REPO + "/actions/workflows/ci.yml"), ("MIT license", REPO + "/blob/main/LICENSE"),
+          ("Supported stacks", REPO + "/blob/main/skills/engineering-rules/references/stacks/README.md"),
+          ("Run locally", REPO + "/blob/main/docs/ci-providers.md"), ("Contribute", REPO + "/blob/main/CONTRIBUTING.md")],
+  badge_note="These are project links, not a live status claim. Open the CI workflow for its current result; none of these badges describes an adopting repository.",
+  limits_h="Honest limitations",
+  limits=["Gates cover configured rules and supported stacks only; they do not replace code review or a complete security program.",
+          "Many stack checks depend on project commands and tools installed by the adopting team. Required checks that cannot run stay NOT RUN, SKIP, or WARN.",
+          "Flutter and Java CI jobs in this repository are experimental. The scripts use Bash and Node; on Windows use WSL or Git Bash.",
+          "Hosted CI processes source and logs under its provider's terms. Commands may contact package registries, audit services, or other network endpoints."],
   demo_h="See it work", demo_p="The same feature, first as a fast pull request, then done to the rules. This is the real output of the included demo.",
   before_alt="Five gates fail on the first version", after_alt="All gates pass after the rewrite",
   stacks_h="Supported stack adapters", stacks_p="Available checks vary by stack, project scripts, configuration and installed tools. Skipped, unavailable and not-applicable gates remain distinct; see the support matrix before adoption.",
@@ -56,7 +87,7 @@ T = {
        ("Is there an Arabic edition?", "Yes. A full Arabic edition of the skill, the README and the guides ships in the same repository.")],
   foot="MIT licensed. Created and maintained by Mohamad Tonbary. Plain bash and Node; no hosted service or tracking.",
   resources_h="Explore the documentation",
-  resources=[("Adoption guide", "docs/adoption-guide.md"), ("Supported stacks", "skills/engineering-rules/references/stacks/README.md"), ("CI provider examples", "docs/ci-providers.md"), ("Security policy", "SECURITY.md")],
+  resources=[("Adoption guide", "docs/adoption-guide.md"), ("Project types and profiles", "docs/project-types.md"), ("Supported stacks", "skills/engineering-rules/references/stacks/README.md"), ("CI provider examples", "docs/ci-providers.md"), ("Security policy", "SECURITY.md")],
  ),
  "ar": dict(
   lang="ar", dir="rtl", path="/ar/", other="/", other_label="English",
@@ -76,6 +107,37 @@ T = {
             ("اعمل بمهام صغيرة", "طلب دمج واحد تقريبًا لكل مهمة، بحدود 400 سطر معدّل.", None),
             ("أثبت", "يشغّل الفحوص المهيأة ويطبع كتلة نتائج؛ ويعرض الفحوص التي لم تعمل بدل احتسابها نجاحًا.", "bash .github/scripts/local-proof.sh"),
             ("الإنسان يدمج", "المساعدون لا يدمجون أبدًا. والبوابة التي لم تعمل ليست نجاحًا.", None)],
+  quick_h="بدء سريع خلال 60 ثانية", quick_p="من مجلد أعلى، مع وجود ./my-project كمستودع Git قائم. قد يستغرق التشغيل الأول وقتًا أطول إذا احتاج إلى تنزيل أدوات مثبّتة.",
+  quick_code="""git clone https://github.com/mohamad-tn/engineering-rules.git
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh \\
+  --target ./my-project --profile standard --dry-run
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh \\
+  --target ./my-project --profile standard
+cd my-project
+bash .github/scripts/doctor.sh
+# راجع ملفات التبنّي واحفظها في commit، ثم شغّل:
+bash .github/scripts/local-proof.sh""",
+  why_h="لماذا لا أطلب من الذكاء الاصطناعي المراجعة فقط؟", why_p="يمكن للمساعد شرح الكود واكتشاف مخاطر مرتبطة بسياقه، لكن مراجعته قد تختلف وقد تفوته علة. تطبّق البوابات فحوصًا حتمية في كل تشغيل. تفشل بوابة CI المطلوبة عند فشلها أو تعذر تشغيلها؛ ويجب أن تشترط حماية الفرع هذه الحالة لمنع الدمج. وقد تختلف الأوامر المعتمدة على الشبكة.",
+  why_cards=[("فحوص قابلة للتكرار", "تعمل السكربتات المهيأة نفسها محليًا وفي CI. تتكرر النتائج مع المدخلات وإصدارات الأدوات نفسها، مع احتمال اختلاف الخدمات الخارجية وأوامر المشروع."),
+             ("فحص أسرار محلي", "في التشغيل المحلي يجري فحص الأسرار المضمّن على جهازك؛ ولا توجد خدمة لـ engineering-rules تستقبل الشيفرة المفحوصة أو الأسرار. وقد تستخدم أوامر المشروع والأدوات الاختيارية الشبكة."),
+             ("خط أساس لا حكم نهائي", "لا تثبت نتيجة ناجحة صحة البرنامج أو أمانه. تظل المراجعة البشرية والاختبارات الخاصة بالتطبيق مهمة.")],
+  use_h="استخدمه مع وكيل ذكاء اصطناعي أو بدونه",
+  use_cards=[("بدون وكيل", "شغّل فاحص الإعدادات، وراجع تقريره، ثم شغّل الإثبات بعد حفظ التبنّي.", "bash .github/scripts/doctor.sh\\nbash .github/scripts/local-proof.sh"),
+             ("مع وكيل", "اطلب منه قراءة AGENTS.md وتنفيذ تغيير محدد وتشغيل البوابات والإبلاغ عن كل نتيجة NOT RUN.", "اقرأ AGENTS.md. أصلح المسألة 42. شغّل الإثبات المحلي واذكر الـ commit ونتيجة كل بوابة. لا تعتبر الفحص المتخطى نجاحًا.")],
+  profiles_h="اختر نمطًا",
+  profiles=[("lite", "للعمل الفردي والنماذج الأولية والأدوات الداخلية الصغيرة. يطلب بوابتي الاعتمادات والاختبارات ويستخدم مجموعة أصغر من الوثائق وبوابات التقنية."),
+            ("standard", "الخيار الافتراضي للفرق ومعظم التطبيقات. يطلب بوابات الاعتمادات والاختبارات والبناء مع إعدادات الوثائق والتدقيق القياسية."),
+            ("strict", "للمكتبات العامة والمشاريع الحساسة أمنيًا أو المنظمة. يطلب فحوص التقنية الصارمة ويفحص كل Markdown ويستخدم حدودًا أشد لحجم التغيير والتدقيق.")],
+  badges_h="روابط وشارات المشروع",
+  badges=[("سير CI", REPO + "/actions/workflows/ci.yml"), ("رخصة MIT", REPO + "/blob/main/LICENSE"),
+          ("التقنيات المدعومة", REPO + "/blob/main/skills/engineering-rules-ar/references/stacks/README.md"),
+          ("التشغيل محليًا", REPO + "/blob/main/docs/ar/ci-providers.md"), ("المساهمة", REPO + "/blob/main/CONTRIBUTING.md")],
+  badge_note="هذه روابط تعريفية وليست ادعاءً بحالة حية. افتح سير CI لمعرفة نتيجته الحالية؛ ولا تصف هذه الشارات مستودعًا آخر يتبنّى القواعد.",
+  limits_h="حدود موضحة بصدق",
+  limits=["تغطي البوابات القواعد المهيأة والتقنيات المدعومة فقط؛ ولا تستبدل مراجعة الكود أو برنامج أمان كاملًا.",
+          "تعتمد فحوص تقنية كثيرة على أوامر المشروع والأدوات التي يثبتها الفريق. وتبقى الفحوص المطلوبة التي لا تعمل بحالة NOT RUN أو SKIP أو WARN.",
+          "وظائف CI الخاصة بـ Flutter وJava في هذا المستودع تجريبية. تستخدم السكربتات Bash وNode؛ وعلى Windows استخدم WSL أو Git Bash.",
+          "يعالج CI المستضاف الشيفرة والسجلات وفق شروط مزوّده. وقد تتصل الأوامر بسجلات الحزم أو خدمات التدقيق أو وجهات أخرى على الشبكة."],
   demo_h="شاهده يعمل", demo_p="الميزة نفسها، أولًا كطلب دمج سريع، ثم مكتوبة وفق القواعد. هذه المخرجات الحقيقية للعرض المرفق.",
   before_alt="خمس بوابات تفشل في النسخة الأولى", after_alt="كل البوابات تنجح بعد إعادة الكتابة",
   stacks_h="محركات التقنيات المدعومة", stacks_p="تختلف الفحوص المتاحة حسب التقنية وسكربتات المشروع وإعداداته والأدوات المثبّتة. تظل حالات التخطي وعدم التوفر وعدم الانطباق متميزة؛ راجع مصفوفة الدعم قبل التبنّي.",
@@ -89,7 +151,7 @@ T = {
        ("هل توجد نسخة عربية؟", "نعم. نسخة عربية كاملة من المهارة وملف README والأدلة في المستودع نفسه.")],
   foot="رخصة MIT. أنشأه ويديره Mohamad Tonbary. سكربتات bash وNode، بلا خدمة مستضافة أو تتبّع.",
   resources_h="استكشف الوثائق",
-  resources=[("دليل التبنّي", "docs/ar/adoption-guide.md"), ("التقنيات المدعومة", "skills/engineering-rules-ar/references/stacks/README.md"), ("أمثلة مزوّدي CI", "docs/ar/ci-providers.md"), ("سياسة الأمان", "SECURITY.md")],
+  resources=[("دليل التبنّي", "docs/ar/adoption-guide.md"), ("أنواع المشاريع والأنماط", "docs/ar/project-types.md"), ("التقنيات المدعومة", "skills/engineering-rules-ar/references/stacks/README.md"), ("أمثلة مزوّدي CI", "docs/ar/ci-providers.md"), ("سياسة الأمان", "SECURITY.md")],
  ),
 }
 
@@ -113,6 +175,8 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .card pre{margin:10px 0 0;font-size:12px}.card p{margin:0;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
 .chips li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.badge{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px;text-decoration:none}
+.badge:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 img{max-width:100%;height:auto;border-radius:10px;display:block;margin:12px 0}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
 summary{cursor:pointer;font-weight:600}footer{padding:40px 20px;color:var(--muted)}
@@ -149,6 +213,11 @@ def page(lang):
         + (f'<pre><code>{e(c)}</code></pre>' if c else "") + "</div>"
         for i, (a, b, c) in enumerate(t["how"], 1))
     stacks = "".join(f"<li>{e(s)}</li>" for s in STACKS)
+    badges = "".join(f'<a class="badge" href="{e(url)}">{e(label)}</a>' for label, url in t["badges"])
+    why_cards = "".join(f'<div class="card"><h3>{e(title)}</h3><p>{e(text)}</p></div>' for title, text in t["why_cards"])
+    use_cards = "".join(f'<div class="card"><h3>{e(title)}</h3><p>{e(text)}</p><pre><code>{e(code)}</code></pre></div>' for title, text, code in t["use_cards"])
+    profiles = "".join(f'<div class="card"><h3><code>{e(name)}</code></h3><p>{e(text)}</p></div>' for name, text in t["profiles"])
+    limits = "".join(f"<li>{e(text)}</li>" for text in t["limits"])
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in t["faq"])
     resources = "".join(f'<li><a href="{REPO}/blob/main/{e(path)}">{e(label)}</a></li>' for label, path in t["resources"])
     asset = "../assets/" if lang == "ar" else "assets/"
@@ -185,6 +254,8 @@ def page(lang):
 <h1>{e(t['h1'])}</h1>
 <p class="lead">{e(t['lead'])}</p>
 <p><a class="btn primary" href="{REPO}">{e(t['cta'])}</a><a class="btn" href="{REPO}/blob/main/{'README.ar.md' if lang == 'ar' else 'README.md'}">{e(t['cta2'])}</a></p>
+<div class="badges" aria-label="{e(t['badges_h'])}">{badges}</div><p>{e(t['badge_note'])}</p>
+<h2>{e(t['quick_h'])}</h2><p>{e(t['quick_p'])}</p><pre><code>{e(t['quick_code'])}</code></pre>
 <h2>{e(t['install_label'])}</h2>
 <pre><code>git clone {REPO}.git engineering-rules
 # Run from a parent directory with an existing Git checkout named my-project.
@@ -200,6 +271,10 @@ bash .github/scripts/local-proof.sh</code></pre>
 <img src="{asset}demo-after.svg" alt="{e(t['after_alt'])}" width="1000" height="330" loading="lazy">
 <h2>{e(t['stacks_h'])}</h2><p>{e(t['stacks_p'])}</p><ul class="chips">{stacks}</ul>
 <h2>{e(t['agents_h'])}</h2><p>{e(t['agents_p'])}</p>
+<h2>{e(t['why_h'])}</h2><p>{e(t['why_p'])}</p><div class="grid">{why_cards}</div>
+<h2>{e(t['use_h'])}</h2><div class="grid">{use_cards}</div>
+<h2>{e(t['profiles_h'])}</h2><div class="grid">{profiles}</div>
+<h2>{e(t['limits_h'])}</h2><ul>{limits}</ul>
 <h2>{e(t['faq_h'])}</h2>{faq}
 <h2>{e(t['resources_h'])}</h2><ul>{resources}</ul>
 </main>
