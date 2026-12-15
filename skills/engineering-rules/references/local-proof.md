@@ -45,7 +45,7 @@ To create an optional static badge for a README, run from the repository root wi
 bash .github/scripts/local-proof.sh --badge docs/compliance-score.svg
 ```
 
-Then commit the SVG and embed it with a relative Markdown image link, for example `![Local compliance score](docs/compliance-score.svg)`. The badge is generated locally, has no external service dependency, and is only a snapshot of that proof run; refresh it deliberately. The output path must be relative (one leading `./` is allowed), cannot contain `..` or other `.` components, and cannot pass through symlinked directories.
+Then commit the SVG and embed it with a relative Markdown image link, for example `![Local compliance score](docs/compliance-score.svg)`. The badge is generated locally, has no external service dependency, and is only a snapshot of that proof run; refresh it deliberately. The output path must use relative POSIX syntax (one leading `./` is allowed); Windows drive-letter and UNC paths are rejected. It cannot contain `..` or other `.` components, and cannot pass through symlinked directories.
 
 ## Run one gate
 

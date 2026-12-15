@@ -129,6 +129,9 @@ with tempfile.TemporaryDirectory(prefix="er-proof-quality-") as temporary:
     unsafe_paths = [
         ("../outside.svg", "unsafe component"),
         (str(absolute), "must be relative"),
+        (r"C:\outside.svg", "must be relative"),
+        ("C:/outside.svg", "must be relative"),
+        (r"\\server\share\score.svg", "must be relative"),
         ("docs/", "unsafe component"),
         ("docs//score.svg", "unsafe component"),
         ("docs/./score.svg", "unsafe component"),

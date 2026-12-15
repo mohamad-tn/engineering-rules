@@ -227,7 +227,9 @@ fi
 if [[ -n "$badge_file" ]]; then
   badge_dest="$badge_file"
   if [[ "$badge_dest" == ./* ]]; then badge_dest="${badge_dest#./}"; fi
-  [[ "$badge_dest" != /* ]] || { echo "badge path must be relative to the repository root" >&2; exit 2; }
+  case "$badge_dest" in
+    /*|[A-Za-z]:*|*\\*) echo "badge path must be relative and use POSIX syntax" >&2; exit 2 ;;
+  esac
   [[ -n "$badge_dest" && "$badge_dest" != */ && "$badge_dest" != *//* ]] || { echo "badge path contains an unsafe component" >&2; exit 2; }
   IFS='/' read -ra badge_parts <<<"$badge_dest"
   badge_cursor="."
