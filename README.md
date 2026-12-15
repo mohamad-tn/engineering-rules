@@ -66,7 +66,11 @@ response, application-specific security testing or protected-branch policy.
   project scripts, installed tools and profile; `SKIP`, `NOT RUN`, `WARN` and `N/A` are distinct outcomes.
 - **Local results**: `local-proof.sh` runs the configured checks and prints a block for a committed
   change. It reports when a gate did not run; `--allow-missing` or `--no-stack` is not a passing proof.
-  Hosted CI and branch protection remain optional choices for the adopting team.
+  Its score counts passing configured top-level outcomes; `FAIL`, `NOT RUN`, `SKIPPED` and unknown
+  statuses are non-passing, while `N/A` is excluded. To opt into a local README badge, generate
+  `docs/compliance-score.svg` with `bash .github/scripts/local-proof.sh --badge docs/compliance-score.svg`
+  and embed `![Local compliance score](docs/compliance-score.svg)`. It is a static snapshot with no
+  external badge service, not a certification. Hosted CI and branch protection remain optional choices.
 - **An Agent Skill** (`SKILL.md`) so an AI assistant knows how to adopt and follow all of this.
 
 ```mermaid

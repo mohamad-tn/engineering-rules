@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `local-proof.sh` summarizes configured gate outcomes with a fail-closed compliance score in Markdown and JSON, and can generate an optional self-contained local SVG badge; English and Arabic docs explain its scope and limits.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added
