@@ -147,6 +147,9 @@ else:
 sys.exit(1 if bad else 0)
 PY
 
+echo "== reusable composite action"
+python3 tests/test-action.py || bad "reusable GitHub Action metadata, template, and env input tests"
+
 echo "== release packaging"
 python3 tests/test-release-package.py || bad "release package build and verification"
 python3 tests/test-release-checks.py || bad "release CI evidence validation"
@@ -159,7 +162,7 @@ if [[ -n "$AL" ]]; then
   tmp="$(mktemp -d)"; mkdir -p "$tmp/.github/workflows"
   git -C "$tmp" init -q
   n=0
-  while IFS= read -r f; do cp "$f" "$tmp/.github/workflows/w$((n++)).yml"; done < <(find skills/engineering-rules/templates .github/workflows -name '*.yml' \( -path '*workflows*' -o -name 'project-gates*.yml' -o -name 'ci.yml' \) 2>/dev/null | sort -u)
+  while IFS= read -r f; do cp "$f" "$tmp/.github/workflows/w$((n++)).yml"; done < <(find skills/engineering-rules/templates .github/workflows .github/workflow-templates -name '*.yml' \( -path '*workflows*' -o -path '*workflow-templates*' -o -name 'project-gates*.yml' -o -name 'ci.yml' \) 2>/dev/null | sort -u)
   if (cd "$tmp" && "$AL" -color=false) >/tmp/actionlint.out 2>&1; then ok "actionlint on ${n} workflow templates"; else bad "actionlint"; head -n 30 /tmp/actionlint.out >&2; fi
   rm -rf "$tmp"
 else skipped "actionlint (not installed)"; fi

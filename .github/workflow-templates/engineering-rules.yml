@@ -1,0 +1,33 @@
+name: Engineering rules
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engineering-rules-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    name: Engineering rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run engineering-rules
+        uses: mohamad-tn/engineering-rules@9732f00f3d833dde52394113954d26dbc216e75f # v1.0.0 (initial action API marker; immutable SHA is authoritative)
+        with:
+          profile: standard
+          base-sha: ${{ github.event.pull_request.base.sha || '' }}
+          pr-title: ${{ github.event.pull_request.title || '' }}
+          pr-labels-json: ${{ toJSON(github.event.pull_request.labels.*.name) }}

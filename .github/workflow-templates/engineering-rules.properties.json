@@ -1,0 +1,9 @@
+{
+  "name": "Engineering rules",
+  "description": "Run fail-closed engineering checks on pull requests and pushes",
+  "iconName": "shield",
+  "categories": [
+    "Code quality",
+    "Continuous integration"
+  ]
+}
