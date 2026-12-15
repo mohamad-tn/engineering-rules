@@ -258,7 +258,8 @@ such as `bundle-scan`, `secrets-files`, `migrations`, `mod-tidy`.
 **Also**: a rules file starter, PR template, CODEOWNERS, pre-commit hook, Renovate preset, ADR and
 runbook templates, a phase-gate checklist, a delivery-continuity plan (what to do when CI is down),
 bridge files for AI assistants, and an optional [domain add-on](skills/engineering-rules/references/domain-optional.md)
-for location-based, multi-country and marketplace products.
+for location-based, multi-country and marketplace products. The separately pinned [Code Atlas companion](skills/engineering-rules/references/code-atlas-boundaries.md)
+can check detected architecture-boundary violations through an optional workflow; it is not installed by default.
 
 ## Works with any idea, not only one kind of product
 

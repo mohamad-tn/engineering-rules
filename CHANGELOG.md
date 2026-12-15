@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Optional Code Atlas boundary-check documentation and a standalone pull-request workflow pinned to v1.7.0. It is not installed by default; the workflow requires a boundary config and grants `pull-requests: write` for same-repository comments.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

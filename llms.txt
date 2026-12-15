@@ -27,6 +27,7 @@
 
 ## Optional
 
+- [Optional Code Atlas boundary checks](skills/engineering-rules/references/code-atlas-boundaries.md): pinned v1.7.0 workflow, configuration, permissions and PR-comment behavior
 - [Arabic edition](README.ar.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

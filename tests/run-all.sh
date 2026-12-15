@@ -33,6 +33,7 @@ run() {
   "$@" || failed=1
 }
 run core bash "${repo}/skills/engineering-rules/scripts/selftest.sh"
+run core python3 "${here}/test-code-atlas-template.py"
 run stacks bash "${here}/test-stacks.sh"
 run stacks python3 "${here}/test-quality.py"
 run stacks python3 "${here}/test-proof-quality.py"

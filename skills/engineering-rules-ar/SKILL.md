@@ -72,6 +72,7 @@ metadata:
 | بدائل الـ CI، سجل الاعتمادات، قواعد دقائق الـ CI | `references/continuity.md` |
 | بوابات التقنيات (`Node` و`React` و`Vue` و`Angular` و`Next.js` و`React Native` و`.NET` و`Laravel` و`Flutter` و`Python` و`Java` و`Go` و`Rust` و`Ruby`) | `references/stacks/README.md` ثم `references/stacks/<التقنية>.md` |
 | قواعد الموقع الجغرافي وأكثر من دولة والأسواق (اختياري) | `references/domain-optional.md` |
+| workflow حدود المعمارية الاختياري عبر Code Atlas | `references/code-atlas-boundaries.md` |
 | قالب `AGENTS.md`، قالب الطلب، CODEOWNERS، الخطافات، إعدادات الفحص والتحديث، ملفات CI، وثائق البداية، ملفات ربط المساعدين | `templates/` |
 | سكربتات البوابات والمثبّت والفاحص والاختبار الذاتي | `scripts/` |
 

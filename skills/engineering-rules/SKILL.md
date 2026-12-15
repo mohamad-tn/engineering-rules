@@ -72,6 +72,7 @@ advise, review or change anything, and never reconstruct the rules from memory.
 | CI fallback levels, dependency register, CI-minute rules | `references/continuity.md` |
 | Stack gates for Node, React, Vue, Angular, Next.js, React Native, .NET, Laravel/PHP, Flutter, Python, Java, Go, Rust, Ruby, C/C++, Swift, Terraform, Docker | `references/stacks/README.md` and `references/stacks/<stack>.md` |
 | Location, multi-country, marketplace rules (optional) | `references/domain-optional.md` |
+| Optional Code Atlas architecture-boundary workflow | `references/code-atlas-boundaries.md` |
 | Starter `AGENTS.md`, PR template, CODEOWNERS, hooks, scanner and bot config, CI workflows, docs starters, assistant bridge files | `templates/` |
 | Gate scripts, installer, doctor, self-test | `scripts/` |
 
