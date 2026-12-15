@@ -84,17 +84,18 @@ fi
 # Validate labels as JSON string data and pass each as a distinct argv value.
 # NUL delimiters preserve whitespace; no input is evaluated as shell code.
 labels_file="${tmpdir}/labels.bin"
-if ! node -e '
-  let labels;
-  try { labels = JSON.parse(process.env.ER_PR_LABELS_JSON || "[]"); }
-  catch { console.error("pr-labels-json must be a JSON array of strings"); process.exit(2); }
-  if (labels === null) labels = [];
-  if (!Array.isArray(labels) || labels.some((label) => typeof label !== "string" || label.length === 0)) {
-    console.error("pr-labels-json must be a JSON array of non-empty strings");
-    process.exit(2);
-  }
-  for (const label of labels) process.stdout.write(`${label}\0`);
-' >"$labels_file"; then
+cat >"${tmpdir}/validate-labels.js" <<'NODE'
+let labels;
+try { labels = JSON.parse(process.env.ER_PR_LABELS_JSON || "[]"); }
+catch { console.error("pr-labels-json must be a JSON array of strings"); process.exit(2); }
+if (labels === null) labels = [];
+if (!Array.isArray(labels) || labels.some((label) => typeof label !== "string" || label.length === 0)) {
+  console.error("pr-labels-json must be a JSON array of non-empty strings");
+  process.exit(2);
+}
+for (const label of labels) process.stdout.write(`${label}\0`);
+NODE
+if ! node "${tmpdir}/validate-labels.js" >"$labels_file"; then
   fail "invalid pr-labels-json input"
 fi
 
