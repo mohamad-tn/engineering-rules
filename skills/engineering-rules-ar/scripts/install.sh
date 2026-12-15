@@ -6,6 +6,7 @@
 #   bash install.sh --target <repo dir> [options]
 #
 #   --profile lite|standard|strict   how strict the gates are      (default: standard)
+#   --preset solo|startup|enterprise audience preset mapped to an existing profile
 #   --stack auto|none|<a,b,c>        stacks to set up CI for       (default: auto)
 #                                    node nextjs react-native dotnet php flutter
 #                                    python java go rust ruby
@@ -35,13 +36,15 @@ fi
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 skill="$(cd "${here}/.." && pwd)"
-target="" profile="standard" stack="auto" layout="single" agents="all" update=0
+target="" profile="standard" preset="" stack="auto" layout="single" agents="all" update=0
+profile_explicit=0 preset_explicit=0
 org="" project="" owner="" force=0 dry=0 stack_configs=0
 
 while (($#)); do
   case "$1" in
     --target) target="${2:?--target needs a directory}"; shift 2 ;;
-    --profile) profile="${2:?}"; shift 2 ;;
+    --profile) profile="${2:?--profile needs a value}"; profile_explicit=1; shift 2 ;;
+    --preset) preset="${2:?--preset needs a value}"; preset_explicit=1; shift 2 ;;
     --stack) stack="${2:?}"; shift 2 ;;
     --layout) layout="${2:?}"; shift 2 ;;
     --agents) agents="${2:?}"; shift 2 ;;
@@ -52,10 +55,23 @@ while (($#)); do
     --force) force=1; shift ;;
     --update) update=1; shift ;;
     --dry-run) dry=1; shift ;;
-    -h | --help) sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+
+if ((profile_explicit && preset_explicit)); then
+  echo "--profile and --preset are mutually exclusive" >&2
+  exit 2
+fi
+if ((preset_explicit)); then
+  case "$preset" in
+    solo) profile=lite ;;
+    startup) profile=standard ;;
+    enterprise) profile=strict ;;
+    *) echo "unknown preset: ${preset} (solo, startup, enterprise)" >&2; exit 2 ;;
+  esac
+fi
 
 [[ -n "$target" ]] || { echo "--target is required (see --help)" >&2; exit 2; }
 [[ -d "$target" ]] || { echo "not a directory: ${target}" >&2; exit 2; }
@@ -402,6 +418,7 @@ fi
 # --- report -----------------------------------------------------------------------------------
 echo "engineering-rules installed into ${target}"
 echo "  profile: ${profile}   layout: ${layout}   stacks: ${engines[*]:-none}"
+if [[ -n "$preset" ]]; then echo "  preset: ${preset} (maps to ${profile})"; fi
 echo "  created: ${#created[@]} files   kept (already existed): ${#skipped[@]}"
 ((${#skipped[@]})) && printf '    kept %s\n' "${skipped[@]}"
 cat <<NEXT

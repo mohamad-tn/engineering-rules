@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Added `--preset solo|startup|enterprise` installer shortcuts mapped to the existing `lite|standard|strict` profiles; the existing `--profile` option and default remain unchanged.
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

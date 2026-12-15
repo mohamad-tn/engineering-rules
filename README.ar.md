@@ -206,7 +206,7 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 git clone https://github.com/mohamad-tn/engineering-rules.git
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --preset startup --org my-org --project my-project --owner my-handle
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
@@ -215,7 +215,9 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 
 </div>
 
-الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
+اختر إعدادًا مناسبًا لحجم الفريق عبر `--preset solo|startup|enterprise`؛ فهي أسماء مختصرة للأنماط الحالية `lite|standard|strict`. يبقى الخيار القديم `--profile` مدعومًا؛ استخدم أحد الخيارين دون الجمع بينهما، ويظل الافتراضي `standard`. هذه نقاط بداية وليست شهادات امتثال. إذا كان `.github/engineering-rules.env` موجودًا فلن يُستبدل إلا مع `--force`.
+
+خيارات أخرى: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`.
 
 تتطلب بوابة الوثائق Node.js 22 أو أحدث، وتتطلب بوابة إعداد Renovate وجود Node.js 24.22.3 أو أحدث، مع npm. في أول تشغيل تُثبَّت الإصدارات الدقيقة المحددة في `.github/tool-pins.env` في كاش المستخدم (وليس داخل مستودعك)؛ وتُعاد الاستفادة من الكاش لاحقًا.
 

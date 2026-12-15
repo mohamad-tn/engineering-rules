@@ -77,6 +77,6 @@ metadata:
 
 ## التبنّي في فقرة واحدة
 
-من جذر المستودع الهدف شغّل `bash <المهارة>/scripts/install.sh --target . --profile standard`؛ ثم املأ الأماكن المحجوزة (المالكون، حدود الحجم، خريطة الوثائق، مزوّد الـ CI، تثبيت الأدوات)؛ وشغّل `bash .github/scripts/doctor.sh` ثم `bash .github/scripts/local-proof.sh`؛ وافتح أول طلب دمج مع لصق الإثبات.
+من جذر المستودع الهدف شغّل `bash <المهارة>/scripts/install.sh --target . --preset startup` (أو اختر `solo` أو `enterprise`؛ ويبقى `--profile lite|standard|strict` متاحًا)؛ ثم املأ الأماكن المحجوزة (المالكون، حدود الحجم، خريطة الوثائق، مزوّد الـ CI، تثبيت الأدوات)؛ وشغّل `bash .github/scripts/doctor.sh` ثم `bash .github/scripts/local-proof.sh`؛ وافتح أول طلب دمج مع لصق الإثبات.
 
 </div>

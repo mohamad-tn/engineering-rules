@@ -77,7 +77,8 @@ advise, review or change anything, and never reconstruct the rules from memory.
 
 ## Adoption in one paragraph
 
-From the target repository run `bash <skill>/scripts/install.sh --target . --profile standard`;
+From the target repository run `bash <skill>/scripts/install.sh --target . --preset startup`
+(or choose `solo` or `enterprise`; `--profile lite|standard|strict` remains available);
 fill the placeholders (owners, thresholds, docs map, CI provider, tool pins); run
 `bash .github/scripts/doctor.sh`, then `bash .github/scripts/local-proof.sh`; open the first
 pull request with the proof pasted in.

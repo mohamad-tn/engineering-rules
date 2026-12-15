@@ -193,16 +193,20 @@ advisories of its deliberately old Next.js version.
 git clone https://github.com/mohamad-tn/engineering-rules.git
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --preset startup --org my-org --project my-project --owner my-handle
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
 bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT RUN or SKIPPED result
 ```
 
-Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
+Choose an audience preset with `--preset solo|startup|enterprise`: these map to the existing
+`lite|standard|strict` profiles. The older `--profile` option remains supported; use one selector,
+not both, and the default stays `standard`. Presets are starting points, not compliance certifications. If
+`.github/engineering-rules.env` already exists, it is kept unless you pass `--force`.
+
+Other options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
 `--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
-Nothing is overwritten unless you pass `--force`.
 
 Running the documentation gate requires Node.js 22 or newer and the Renovate configuration gate Node.js 24.22.3 or newer, plus npm.
 The first run installs the exact versions pinned in `.github/tool-pins.env` into a user cache (never into your repository); later runs reuse that cache.

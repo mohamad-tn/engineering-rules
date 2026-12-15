@@ -60,6 +60,58 @@ bash "$INSTALL" --target "$multi" --layout member --stack none --agents claude,c
 grep -q '<org>/infra/.github/actions/secret-scan' "$multi/.github/workflows/project-gates.yml" && ok "--layout member installs the shared-gates workflow" || bad "member layout"
 [[ -e "$multi/CLAUDE.md" && ! -e "$multi/GEMINI.md" ]] && ok "--agents limits the bridge files" || bad "agents option"
 grep -q "STACK_STRICT=1" "$multi/.github/engineering-rules.env" && ok "--profile strict is applied" || bad "profile"
+for preset in solo startup enterprise; do
+  preset_repo="$(new_repo '')"
+  preset_out="$(bash "$INSTALL" --target "$preset_repo" --stack none --preset "$preset" 2>&1)"; rc=$?
+  case "$preset" in
+    solo) expected_profile=lite; expected_warn=600; expected_require=deps,test; expected_strict=0 ;;
+    startup) expected_profile=standard; expected_warn=400; expected_require=deps,test,build; expected_strict=0 ;;
+    enterprise) expected_profile=strict; expected_warn=300; expected_require=deps,test,build; expected_strict=1 ;;
+  esac
+  if [[ "$rc" == 0 ]] \
+    && grep -q "^WARN_LINES=${expected_warn}$" "$preset_repo/.github/engineering-rules.env" \
+    && grep -q "^STACK_REQUIRE=${expected_require}$" "$preset_repo/.github/engineering-rules.env" \
+    && grep -q "^STACK_STRICT=${expected_strict}$" "$preset_repo/.github/engineering-rules.env" \
+    && grep -q "profile: ${expected_profile}" <<<"$preset_out" \
+    && grep -q "preset: ${preset} (maps to ${expected_profile})" <<<"$preset_out"; then
+    ok "--preset ${preset} maps to ${expected_profile}"
+  else
+    bad "--preset ${preset} mapping (rc=$rc)"; echo "$preset_out" >&2
+  fi
+  rm -rf "$preset_repo"
+done
+invalid_preset="$(new_repo '')"
+out="$(bash "$INSTALL" --target "$invalid_preset" --preset all 2>&1)"; rc=$?
+if [[ "$rc" == 2 ]] && grep -q "unknown preset" <<<"$out" && [[ ! -e "$invalid_preset/.github" ]]; then
+  ok "unknown preset is rejected before writing files"
+else
+  bad "unknown preset handling (rc=$rc)"; echo "$out" >&2
+fi
+conflict_preset="$(new_repo '')"
+out="$(bash "$INSTALL" --target "$conflict_preset" --profile lite --preset solo 2>&1)"; rc=$?
+if [[ "$rc" == 2 ]] && grep -q "mutually exclusive" <<<"$out" && [[ ! -e "$conflict_preset/.github" ]]; then
+  ok "--profile and --preset cannot conflict"
+else
+  bad "profile/preset conflict handling (rc=$rc)"; echo "$out" >&2
+fi
+preset_dry="$(new_repo '')"
+out="$(bash "$INSTALL" --target "$preset_dry" --stack none --preset startup --dry-run 2>&1)"; rc=$?
+if [[ "$rc" == 0 ]] && [[ ! -e "$preset_dry/.github" ]] \
+  && grep -q "preset: startup (maps to standard)" <<<"$out"; then
+  ok "--preset works in dry-run without writing files"
+else
+  bad "preset dry-run handling (rc=$rc)"; echo "$out" >&2
+fi
+kept_preset="$(new_repo '')"
+mkdir -p "$kept_preset/.github"
+printf 'WARN_LINES=123\n' >"$kept_preset/.github/engineering-rules.env"
+out="$(bash "$INSTALL" --target "$kept_preset" --stack none --preset enterprise 2>&1)"; rc=$?
+if [[ "$rc" == 0 ]] && grep -q '^WARN_LINES=123$' "$kept_preset/.github/engineering-rules.env" \
+  && grep -q 'kept .github/engineering-rules.env' <<<"$out"; then
+  ok "preset preserves an existing profile file unless --force is used"
+else
+  bad "preset existing-file preservation (rc=$rc)"; echo "$out" >&2
+fi
 bash "$INSTALL" --target "$multi" --stack nonsense >/dev/null 2>&1 && bad "unknown stack accepted" || ok "unknown stack is rejected"
 nx="$(new_repo nextjs/good)"
 bash "$INSTALL" --target "$nx" --stack-configs >/dev/null 2>&1
