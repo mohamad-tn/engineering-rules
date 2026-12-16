@@ -24,6 +24,18 @@
 
 **نُفّذ في طلب خارطة الطريق هذا:** يسأل قالب طلب الدمج ما إذا كانت الملفات المعدّلة تطابق النطاق المتفق عليه، ويطلب تفسير الملفات الإضافية. يمنح ذلك المراجعين فحصًا واضحًا دون إضافة اعتماد وقت تشغيل أو الادعاء بأن ملفات التعليمات وحدها تستطيع تقييد الوكيل.
 
+## توزيع الحزم: الإبقاء على المسار الحالي
+
+**التوصية: عدم إضافة حزمة إلى سجلّ الآن.** يوفر المستودع بالفعل مثبّتًا عبر Git مكتوبًا بـ Bash وNode. سيضيف غلاف الحزمة قناة توزيع ثانية دون الاستغناء عن مسار التثبيت الحالي.
+
+| الخيار | الثقة | الصيانة | سهولة التثبيت |
+|---|---|---|---|
+| npm/npx | يجلب `npm exec` حزمة بعيدة ويشغّل أمرها عند الحاجة؛ وفي السياقات غير التفاعلية يفترض `--yes`. يقلل النشر الموثوق عبر OIDC استخدام رموز نشر طويلة العمر، ويساعد إثبات المنشأ على التحقق من مصدر البناء، لكنه لا يثبت أن الشيفرة سليمة. [10] [11] [12] | يضيف اسم حزمة وإصدارات وسير إصدار وأثرًا ثانيًا للاختبار والصيانة. يقلل OIDC وإثبات المنشأ مخاطر بيانات الاعتماد والمنشأ، لا عبء الإصدارات. | أمر `npx` واحد لمستخدمي npm، لكنه ينزّل شيفرة من السجل ويشغّلها. [10] |
+| PyPI مع pipx | يستخدم النشر الموثوق رموز OIDC قصيرة العمر. ويعزل `pipx` كل تطبيق في بيئة افتراضية منفصلة، لكن يظل على المستخدم الوثوق بشيفرة الحزمة. [13] [14] [15] | يضيف بيانات تعريف لحزمة Python وسير نشر وواجهة Python أو غلافًا يجب إبقاؤه متوافقًا مع مثبّت Bash وNode. | يثبت المستخدم `pipx` أولًا؛ وبعدها يدير `pipx install` أو `pipx run` التطبيق داخل بيئة معزولة. [14] [15] |
+| بلا حزمة (موصى به) | لا يضيف أثرًا في سجل أو بيانات اعتماد لنشر الحزم؛ ويمكن للمستخدم مراجعة نسخة Git. يظل مستودع المصدر نفسه ضمن حدود الثقة. | لا يحتاج إلى اسم حزمة أو سير إصدار إضافي أو مزامنة نسخ للصيانة. | الإبقاء على استنساخ Git ومثبّت Bash الحاليين. يتطلب ذلك خطوات أكثر من `npx` ويحتاج إلى Bash. |
+
+أعد النظر في npm فقط إذا احتاج المستخدمون إلى مسار تثبيت بأمر واحد وقبل المشرفون صيانة قناة إصدار ثانية. ولا يناسب PyPI المشروع إلا إذا أصبح المثبّت أداة CLI مكتوبة بـ Python. لا تنشر حزمة ضمن هذا البند.
+
 ## المراجع
 
 [1]: https://www.reddit.com/r/ClaudeCode/comments/1qn9pb9/claudemd_says_must_use_agent_claude_ignores_it_80/ "CLAUDE.md says MUST use agent and Claude ignores it"
@@ -35,3 +47,9 @@
 [7]: https://github.com/mattpocock/skills/issues/1517 "A run where every test was skipped is read as green"
 [8]: https://www.reddit.com/r/ChatGPTCoding/comments/1x7g0hc/how_do_you_make_a_coding_agent_prove_it_actually/ "How do you make a coding agent prove it actually ran the tests?"
 [9]: https://community.openai.com/t/codex-has-recently-started-ignoring-instructions-and-making-unsafe-patches/1382793 "Codex ignoring instructions and making unsafe patches"
+[10]: https://docs.npmjs.com/cli/v11/commands/npm-exec/ "npm-exec"
+[11]: https://docs.npmjs.com/trusted-publishers/ "Trusted publishing for npm packages"
+[12]: https://docs.npmjs.com/generating-provenance-statements/ "Generating provenance statements"
+[13]: https://docs.pypi.org/trusted-publishers/ "Publishing to PyPI with a Trusted Publisher"
+[14]: https://packaging.python.org/guides/installing-stand-alone-command-line-tools/ "Installing stand-alone command-line tools"
+[15]: https://pipx.pypa.io/ "pipx"
