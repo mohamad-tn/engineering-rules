@@ -25,7 +25,7 @@ in_list() {
   [[ ",${list}," == *",${needle},"* ]]
 }
 
-_record_field() { LC_ALL=C tr -d '\000-\011\013-\037\177' | cut -c1-512; }
+_record_field() { LC_ALL=C tr '\r\n\t' '   ' | LC_ALL=C tr -d '\000-\037\177' | cut -c1-512; }
 _record() {
   printf '%s\t%s\t%s\t%s\t%s\n' \
     "$(printf '%s' "$STACK_CUR_ENGINE" | _record_field)" \

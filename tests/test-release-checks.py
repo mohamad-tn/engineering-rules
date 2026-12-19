@@ -15,11 +15,13 @@ class FakeAPI:
         *,
         run_sha=COMMIT,
         run_status="completed",
+        run_conclusion="success",
         job_sha=COMMIT,
         job_attempt=2,
         check_sha=COMMIT,
         check_suite_id=123,
         app_id=CHECKS.ACTIONS_APP_ID,
+        required_job_conclusion="success",
     ):
         self.workflow_id = 10
         self.run_id = 20
@@ -45,6 +47,7 @@ class FakeAPI:
             "repository": {"full_name": REPOSITORY},
             "head_repository": {"full_name": REPOSITORY},
             "status": run_status,
+            "conclusion": run_conclusion,
             "run_attempt": self.run_attempt,
             "check_suite_id": self.check_suite_id,
         }
@@ -62,7 +65,7 @@ class FakeAPI:
                     "run_id": self.run_id,
                     "run_attempt": job_attempt,
                     "status": "completed",
-                    "conclusion": "success",
+                    "conclusion": required_job_conclusion,
                     "steps": [{"status": "completed", "conclusion": "success"}],
                     "check_run_url": check_url,
                 }
@@ -77,6 +80,19 @@ class FakeAPI:
             }
             markers = "ALL TESTS PASSED\n" * CHECKS.REQUIRED[name]
             self.logs_by_job[job_id] = f"passed: 2  failed: 0  skipped: 0\n{markers}"
+        self.jobs.append(
+            {
+                "id": 99,
+                "name": "macos (experimental)",
+                "head_sha": COMMIT,
+                "run_id": self.run_id,
+                "run_attempt": self.run_attempt,
+                "status": "completed",
+                "conclusion": "cancelled",
+                "steps": [],
+                "check_run_url": "https://api.github.com/repos/example/engineering-rules/check-runs/99",
+            }
+        )
 
     def get(self, path):
         if path == "/actions/workflows/ci.yml":
@@ -131,12 +147,19 @@ def main():
     assert result["check_suite_id"] == api.check_suite_id
     assert any(f"/attempts/{api.run_attempt}/jobs" in path for path in api.list_paths)
 
+    # An unfinished workflow or a failed overall conclusion from a cancelled
+    # optional experiment does not block valid required evidence for this commit.
+    for status, conclusion in (("in_progress", None), ("completed", "failure")):
+        result = CHECKS.verify(
+            FakeAPI(run_status=status, run_conclusion=conclusion), REPOSITORY, COMMIT
+        )
+        assert result["required"] == list(CHECKS.REQUIRED)
+    must_reject_verify(FakeAPI(required_job_conclusion="cancelled"))
+
     must_reject_verify(FakeAPI(check_sha="b" * 40))
     must_reject_verify(FakeAPI(run_sha="b" * 40))
     must_reject_verify(FakeAPI(job_attempt=1))
     must_reject_verify(FakeAPI(check_suite_id=999))
-    must_reject_verify(FakeAPI(run_status="in_progress"))
-
     print("release CI evidence rejects skipped/failed logs and mismatched commit/run/attempt/check metadata")
 
 
