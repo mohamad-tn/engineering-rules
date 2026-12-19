@@ -27,6 +27,7 @@
 
 ## Optional
 
+- [Optional companion: Code Atlas](https://github.com/mohamad-tn/code-atlas): independent, no hard dependency; see the README for a full-SHA-pinned skill install
 - [Arabic edition](README.ar.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

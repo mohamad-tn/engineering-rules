@@ -30,7 +30,9 @@ title() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 # 1. a small existing project that already adopted the rules
 cp -a "${here}/base/." "$work/"
 git -C "$work" init -q -b main
-bash "${skill}/scripts/install.sh" --target "$work" --stack node --agents none --org acme --project shop-api --owner demo >/dev/null
+# The installer is preview-first; this demo shows the plan before explicitly accepting it.
+bash "${skill}/scripts/install.sh" --target "$work" --stack node --agents none --org acme --project shop-api --owner demo --dry-run
+bash "${skill}/scripts/install.sh" --target "$work" --stack node --agents none --org acme --project shop-api --owner demo --yes >/dev/null
 cp "${here}/docs-map.yml" "$work/docs/docs-map.yml"
 git_c add -A && git_c commit -q -m "chore: adopt engineering rules"
 git_c update-ref refs/remotes/origin/main HEAD
