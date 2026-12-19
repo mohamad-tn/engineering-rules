@@ -9,12 +9,16 @@ All notable changes to this project are recorded here. The format follows
 ### Release plan
 
 - The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. Keep the tag unchanged. The next planned release is `v1.2.1`; carry forward the changes recorded under `[1.2.0]`.
-- PR #19 remains open and unmerged. Include its pinned hadolint/OpenTofu `PATH` fix before releasing only if PR #19 merges.
-- PRs #20 and #21 are open Dependabot updates. Include them only if they merge before the release; neither is in `main` now.
 
 ### Changed
 
-- Updated pinned GitHub Actions for Ruby, Go, and .NET CI (#1–#3, #12), and synchronized markdownlint tooling to 0.24.2 (#16).
+- Release verification now waits only for the required same-commit CI gates; optional experimental jobs can fail, remain in progress, or be cancelled without blocking release evidence. Required stack-gate SKIP detection remains enforced.
+- Documentation-only changes continue to run every required gate but skip optional experimental platform/toolchain jobs. CI reuses pinned npm and Python dependency caches; superseded PR runs continue to be cancelled.
+- Updated pinned GitHub Actions for Node, Flutter, Ruby, Go, and .NET CI (#1–#3, #12, #20, #36, #37), and synchronized markdownlint tooling to 0.24.2 (#16).
+
+### Fixed
+
+- CI installed hadolint and OpenTofu but never put them on `PATH`, so the Docker and Terraform fixtures were always skipped and the release evidence check refused every tag; they now run (#19).
 
 ## [1.2.0] - 2026-12-07
 
