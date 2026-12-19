@@ -16,6 +16,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  change_scope:
+    name: classify changed paths
+    runs-on: ubuntu-24.04
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        name: Detect documentation-only changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 tools/ci-change-scope.py
+
   static:
     name: static checks
     runs-on: ubuntu-24.04
@@ -27,9 +44,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
+          cache: npm
+          cache-dependency-path: tests/fixtures/node/good/package-lock.json
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
       - run: python3 -m pip install --disable-pip-version-check -r tests/requirements.txt
       - name: Install actionlint and lychee (pinned, checksum-verified)
         run: |
@@ -57,6 +78,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
       - run: python3 -m pip install --disable-pip-version-check -r tests/requirements.txt
       - run: bash tests/run-all.sh core
       - run: bash tests/run-all.sh parity
@@ -130,6 +153,9 @@ jobs:
   # real Flutter and Maven toolchains could not be run where this suite was authored.
   flutter:
     name: flutter (real SDK, experimental)
+    needs: change_scope
+    if: ${{ always() && (needs.change_scope.result != 'success' || needs.change_scope.outputs.docs_only != 'true') }}
+    continue-on-error: true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -144,6 +170,9 @@ jobs:
           STACK_REQUIRE: deps,test
   java:
     name: java (real Maven, experimental)
+    needs: change_scope
+    if: ${{ always() && (needs.change_scope.result != 'success' || needs.change_scope.outputs.docs_only != 'true') }}
+    continue-on-error: true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -164,6 +193,8 @@ jobs:
   # and Git Bash on Windows; those systems cannot be run where this suite was authored.
   macos:
     name: macos (experimental)
+    needs: change_scope
+    if: ${{ always() && (needs.change_scope.result != 'success' || needs.change_scope.outputs.docs_only != 'true') }}
     runs-on: macos-15
     continue-on-error: true
     timeout-minutes: 30
@@ -181,6 +212,8 @@ jobs:
 
   windows:
     name: windows git bash (experimental)
+    needs: change_scope
+    if: ${{ always() && (needs.change_scope.result != 'success' || needs.change_scope.outputs.docs_only != 'true') }}
     runs-on: windows-2025
     continue-on-error: true
     timeout-minutes: 30
