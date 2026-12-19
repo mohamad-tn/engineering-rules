@@ -21,10 +21,15 @@
 <div dir="ltr">
 
 ```bash
+# Preview the exact file operations; this does not write files.
 bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project
+# After reviewing the preview, repeat with --yes to apply it.
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --yes
 ```
 
 </div>
+
+من دون `--yes` يعرض المثبّت معاينة بلا كتابة. أضف `--profile auto` لمعاينة اختيار نمط محافظ (`lite` دون تقنية مدعومة أو `standard` مع تقنية مدعومة؛ ولا يُستنتج `strict` أبدًا). تسرد المعاينة الافتراضية الملفات التي ستُنشأ وتُبقي الموجودة؛ ولعرض الاستبدالات استخدم `--force --dry-run`. راجع العمليات ثم أعد الأمر مع `--yes`، أو مع `--force --yes` عند الاستبدال. لا يستخدم المثبّت `sudo`.
 
 يكتشف التقنيات المدعومة (`Node.js` و`Next.js` و`React` و`React Native` و`Vue` و`Angular` و`.NET` و`Laravel` و`Flutter` و`Python` و`Java` و`Go` و`Rust` و`Ruby` و`Swift` و`C/C++` و`Terraform` و`Docker`) ويضيف مجموعة أولية من الفحوص دون الكتابة فوق الملفات الموجودة افتراضيًا. الفحوص الأساسية مستقلة عن التقنية؛ أما بوابات كل تقنية فتختلف حسب المحرك وإعدادات المشروع. ولا يُعرض غياب محرك تقنية مدعوم على أنه نجاح.
 
@@ -58,6 +63,37 @@ bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project
 - **نتائج محلية**: يشغّل `local-proof.sh` الفحوص المهيأة ويطبع كتلة لتغيير محفوظ في commit. ويظهر البوابة التي لم تعمل؛ الخياران `--allow-missing` و`--no-stack` لا يعنيان إثبات نجاح. تحتسب الدرجة نتائج البوابات العليا الناجحة؛ وتُعدّ `FAIL` و`NOT RUN` و`SKIPPED` والحالات غير المعروفة غير ناجحة، بينما تُستثنى `N/A`. لإنشاء شارة محلية اختيارية لـ README، استخدم `bash .github/scripts/local-proof.sh --badge docs/compliance-score.svg` ثم أدرج `![Local compliance score](docs/compliance-score.svg)`. إنها لقطة ثابتة بلا خدمة شارات خارجية، وليست شهادة. يبقى استخدام CI المستضاف وحماية الفرع قرارًا للفريق.
 - **مهارة وكيل** (Agent Skill) في `SKILL.md` ليعرف مساعد الذكاء الاصطناعي كيف يتبنّى كل هذا ويلتزم به.
 
+## بدء سريع خلال 60 ثانية
+
+من مجلد أعلى، مع وجود `./my-project` كمستودع Git قائم:
+
+<div dir="ltr">
+
+```bash
+git clone https://github.com/mohamad-tn/engineering-rules.git
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh \
+  --target ./my-project --profile standard --dry-run
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh \
+  --target ./my-project --profile standard --yes
+cd my-project
+bash .github/scripts/doctor.sh
+```
+
+</div>
+
+راجع الملفات المقترحة قبل اعتمادها. قد يتجاوز التشغيل الأول دقيقة إذا احتاج إلى تنزيل أدوات مثبّتة. بعد اعتماد الملفات وحفظها في commit، شغّل `bash .github/scripts/local-proof.sh` وأفصح عن كل نتيجة `NOT RUN` أو `SKIP`.
+
+## لماذا لا أطلب من الذكاء الاصطناعي المراجعة فقط؟
+
+يمكن لمساعد الذكاء الاصطناعي شرح الكود واكتشاف مخاطر مرتبطة بسياقه، لكن مراجعته قد تختلف بين تشغيل وآخر وقد تفوته علة. تطبّق البوابات المهيأة فحوصًا حتمية في كل تشغيل. إذا جعلت بوابة مطلوبة في CI، فسيفشل التشغيل عند فشلها أو تعذر تشغيلها؛ ويجب أن تشترط حماية الفرع هذه الحالة لمنع الدمج. وقد تختلف الأوامر المعتمدة على الشبكة باختلاف الخدمات الخارجية.
+
+تعمل السكربتات نفسها محليًا وفي CI. في التشغيل المحلي يجري فحص الأسرار المضمّن على جهازك؛ ولا توجد خدمة لـ engineering-rules تستقبل الشيفرة المفحوصة أو الأسرار. وقد تستخدم أوامر المشروع والأدوات الاختيارية الشبكة. يعالج CI المستضاف الشيفرة والسجلات وفق شروط مزوّده. تتكرر النتائج للمدخلات وإصدارات الأدوات نفسها، لكنها لا تثبت صحة البرنامج أو أمانه.
+
+## استخدمه مع وكيل ذكاء اصطناعي أو بدونه
+
+- **بدون وكيل:** ثبّت الملفات، وشغّل `bash .github/scripts/doctor.sh`، وراجع التقرير، ثم شغّل `bash .github/scripts/local-proof.sh` بعد حفظ التبنّي في commit.
+- **مع وكيل:** اطلب منه قراءة `AGENTS.md` وتنفيذ تغيير محدد وتشغيل البوابات والإبلاغ عن كل نتيجة `NOT RUN`. مثال: «اقرأ `AGENTS.md`، وأصلح المسألة 42، وشغّل الإثبات المحلي، ثم اذكر الـ commit ونتيجة كل بوابة. لا تعتبر الفحص المتخطى نجاحًا».
+
 <div dir="ltr">
 
 ```mermaid
@@ -75,7 +111,7 @@ flowchart LR
 
 </div>
 
-## شاهده يعمل في 60 ثانية
+## شاهد البوابات تلتقط مشكلة حقيقية
 
 ميزة الدفع نفسها مكتوبة مرتين. أولًا كطلب دمج سريع معتاد:
 
@@ -204,9 +240,13 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --profile auto --org my-org --project my-project --owner my-handle
+# Review the selected profile and listed file operations, then apply them explicitly.
+bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
+     --profile auto --org my-org --project my-project --owner my-handle --yes
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
@@ -215,24 +255,35 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 
 </div>
 
-الخيارات: `--profile lite|standard|strict` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--force`. لا يُكتب فوق أي ملف إلا إذا مرّرت `--force`.
+الخيارات: `--profile lite|standard|strict|auto` و`--stack auto|none|node,go,...` و`--layout single|member` و`--agents all|none|claude,cursor,...` و`--stack-configs` و`--dry-run` و`--yes` و`--force`. يعرض الوضع الافتراضي معاينة بلا كتابة للملفات التي ستُنشأ، مع إبقاء الملفات الموجودة. يختار `auto` النمط `lite` إذا لم تُكتشف تقنية مدعومة، و`standard` خلاف ذلك؛ ويبقى `strict` اختيارًا متعمدًا. لاستبدال ملفات موجودة، اعرض أولًا المعاينة الدقيقة بالأمر `--force --dry-run`، ثم طبّقها باستخدام `--force --yes`.
 
 تتطلب بوابة الوثائق Node.js 22 أو أحدث، وتتطلب بوابة إعداد Renovate وجود Node.js 24.22.3 أو أحدث، مع npm. في أول تشغيل تُثبَّت الإصدارات الدقيقة المحددة في `.github/tool-pins.env` في كاش المستخدم (وليس داخل مستودعك)؛ وتُعاد الاستفادة من الكاش لاحقًا.
 
 ### الخيار ب: كمهارة وكيل (Agent Skill)
 
 انسخ المجلد [`skills/engineering-rules-ar`](skills/engineering-rules-ar) إلى مجلد المهارات في مساعدك (في `Claude Code`: المجلد `.claude/skills/engineering-rules-ar/` داخل المشروع، أو `~/.claude/skills/` لكل المشاريع)، ثم اطلب: «تبنَّ قواعد الهندسة في هذا المستودع». يقرأ المساعد [`SKILL.md`](skills/engineering-rules-ar/SKILL.md) ويشغّل المثبّت ويملأ الأماكن المحجوزة ويشغّل الإثبات. وللأدوات التي تقرأ `AGENTS.md` (مثل `Cursor` و`Codex` و`Copilot` و`Gemini`) يكتب المثبّت أيضًا ملفات ربط صغيرة.
-والمستودع نفسه متجر مكوّنات لـ `Claude Code`، ويمكن تثبيت مجلد `skills/` بأداة `skills` المفتوحة:
+التكاملات الآتية خيارات مريحة لكنها تعتمد على محتوى متحرك في المتجر أو وسم الإصدار. فضّل أمر CLI المثبّت أدناه الذي يحدد إصدار الأداة وcommit المصدر. اختر تثبيت المتجر صراحة وراجع مصدره أولًا:
 
 <div dir="ltr">
 
 ```bash
-# Claude Code plugin marketplace
+# Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
 
-# or, with the open "skills" CLI
-npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+# or, with an exactly versioned skills CLI and a full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules-ar --yes
+```
+
+</div>
+
+يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. أرشيف الإصدار `v1.1.1` مرجع تاريخي اختياري وليس مصدرًا ثابتًا؛ فقد يتحرك الوسم. يسبق هذا الأرشيف ضمانات المعاينة قبل الكتابة، فلا تستخدم مثبّته لتبنّي القواعد الحالية. إذا نزّلته للفحص، فتحقّق من SHA-256 لأرشيف الإنجليزية:
+
+<div dir="ltr">
+
+```bash
+curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
+printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
 ```
 
 </div>
@@ -251,6 +302,18 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 | **مسؤول المشروع** | أبقِ `AGENTS.md` و`docs/rules-compliance.md` صادقين: كل قاعدة «مفروضة» أو «مراجَعة» أو «تشغيلية» أو **«مخططة»**. |
 
 الـ CI يشغّل السكربتات نفسها: [`project-gates.yml`](skills/engineering-rules-ar/templates/project-gates.yml) للبوابات الأساسية، وworkflow صغير لكل تقنية في [`templates/stacks/`](skills/engineering-rules-ar/templates/stacks).
+لإجراء مركّب قابل لإعادة الاستخدام وقالب سير عمل جاهز، راجع
+[دليل GitHub Action](docs/ar/github-action.md).
+
+## اختر نمطًا
+
+| النمط | متى تختاره | التركيز الافتراضي |
+|---|---|---|
+| `lite` | إذا كنت تعمل منفردًا أو تنشئ نموذجًا أوليًا أو تدير أداة داخلية صغيرة. | يطلب بوابتي الاعتمادات والاختبارات، ويستخدم مجموعة أصغر من وثائق وبوابات التقنية. |
+| `standard` | إذا أردت الخيار الافتراضي لفريق أو لمعظم التطبيقات. | يطلب بوابات الاعتمادات والاختبارات والبناء، مع خريطة الوثائق ومستوى التدقيق القياسيين. |
+| `strict` | إذا كنت تدير مكتبة عامة أو مشروعًا حساسًا أمنيًا أو خاضعًا للامتثال. | يطلب فحوص التقنية الصارمة، ويفحص كل ملفات Markdown، ويستخدم حدًا أصغر لحجم التغيير ومستوى تدقيق أشد. |
+
+ابدأ بـ `standard` إذا لم تكن متأكدًا، ثم غيّره بعد مراجعة ما يطلبه النمط المختار. تعتمد الفحوص الدقيقة على التقنية والأدوات المثبّتة؛ راجع [دليل اختيار النمط](docs/ar/project-types.md).
 
 ## ماذا بالداخل
 
@@ -258,7 +321,7 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 
 **بوابات التقنية** (لكل تقنية): `deps` · `format` · `lint` · `types` · `test` · `build` · `audit` · وإضافية مثل `bundle-scan` و`secrets-files` و`migrations` و`mod-tidy`.
 
-**الأنماط (Profiles)**: `lite` (العمل الفردي والنماذج الأولية: الأسرار والاعتمادات والاختبارات) · `standard` (الافتراضي) · `strict` (الفرق والمكتبات العامة: كل البوابات وحدود حجم أقل).
+**الأنماط (Profiles)**: اختر `lite` أو `standard` أو `strict` وفق البوابات المطلوبة وحجم المراجعة (أو `auto` لمعاينة اختيار `lite` دون تقنية مدعومة أو `standard` معها؛ ولا يستنتج `strict` أبدًا)؛ انظر [اختيار نمط](#اختر-نمطًا).
 
 **وأيضًا**: قالب ملف القواعد، وقالب طلب الدمج، وCODEOWNERS، وخطاف pre-commit، وإعداد Renovate مشترك، وقوالب سجلات القرارات (ADR) والأدلة التشغيلية، وقائمة بوابة المرحلة، وخطة استمرارية التسليم (ماذا تفعل عند تعطل الـ CI)، وملفات ربط لمساعدي الذكاء الاصطناعي، و[ملحق مجال](skills/engineering-rules-ar/references/domain-optional.md) اختياري لمنتجات الموقع الجغرافي والعمل في أكثر من دولة والأسواق.
 
@@ -291,6 +354,18 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 
 المزيد: [`docs/ar/how-it-works.md`](docs/ar/how-it-works.md).
 
+## أداة مرافقة اختيارية
+
+[Code Atlas](https://github.com/mohamad-tn/code-atlas) يرسم خريطة بنية المستودع لتسهيل الاستكشاف وتحليل الأثر. إنه مشروع مستقل؛ لا يثبّته engineering-rules ولا يعتمد عليه. لتثبيت مهارة الوكيل من commit إصدار `v1.7.0`:
+
+<div dir="ltr">
+
+```bash
+npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes
+```
+
+</div>
+
 ## مصمم لوكلاء الذكاء الاصطناعي
 
 المهارة صغيرة عن قصد، فيصل الوكيلَ **كل** قاعدة دون أن تمتلئ نافذة سياقه.
@@ -312,12 +387,16 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 <div dir="ltr">
 
 ```bash
-bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update --yes
 ```
 
 </div>
 
-الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`؛ ولا يُستبدل ملف `.new` موجود ومختلف. وإذا فشل نسخ أي ملف أثناء التحديث، يعيد المثبّت الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
+شغّل `--update` أولًا دون `--yes` لمعاينة كل إضافة أو تحديث أو تعارض. الملفات التي غيّرتها تبقى كما هي، وتُكتب النسخة الجديدة بجانبها بامتداد `.new`؛ ولا يُستبدل ملف `.new` موجود ومختلف. وإذا فشل نسخ أي ملف أثناء التحديث، يعيد المثبّت الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق والإعدادات فلا تُمَسّ أبدًا.
+
+## إزالة التبنّي
+
+إذا حُفظ التبنّي في commit، راجع ذلك الـ commit ثم ألغِه بـ revert. وإذا لم يُحفظ، استخدم معاينة التثبيت و`git status` لتحديد الملفات التي أنشأها المثبّت فقط، ثم احذفها واحدًا واحدًا. لا تحذف الملفات التي أبقاها المثبّت أو الملفات التي عدّلها المستخدم. لا يوفر المثبّت إزالة آلية. وإذا ثبّت الخطاف الاختياري منفصلًا، أزله بالأمر `pre-commit uninstall`.
 
 ## كيف يقارن بغيره
 
@@ -369,13 +448,16 @@ bash tests/run-all.sh
 
 أسئلة أخرى: [`docs/ar/faq.md`](docs/ar/faq.md).
 
-## خارطة الطريق وحدود صادقة
+## خارطة الطريق
 
 - محركات أخرى (`Kotlin Multiplatform` و`Elixir` و`Scala` و`Deno` و`Bazel`) مرحّب بها: انظر [CONTRIBUTING](CONTRIBUTING.md#add-a-stack).
 - اختبارات المعمارية وفحص الترحيلات وإثباتات بناء الحاويات ومصفوفات المناطق الزمنية **مخططة**: الدليل يصفها لكنها تعتمد على كودك وقاعدة بياناتك، فليست بوابات جاهزة.
-- بوابات `Flutter` و`Java` مُتحقَّق منها على مستوى الأوامر هنا، ومصفوفة CI للمستودع فيها وظائف تشغّلها بأدواتها الحقيقية. هذه الوظائف موسومة تجريبية إلى أن تبقى خضراء على GitHub.
-- إذا كانت أداة اختيارية غير مثبتة (مثل `rustfmt` أو `clippy`)، يُبلَّغ عن البوابة بأنها لم تُشغَّل (`NOT RUN`)، لا بأنها فشلت. لكن نتائج `SKIP` أو `NOT RUN` أو `WARN` لا تستوفي البوابة المطلوبة؛ وتبقى `N/A` للفحوص غير المنطبقة.
-- السكربتات `bash` و`Node`؛ ولا تُدعم أصداف ويندوز الأصلية. على ويندوز استخدم WSL أو Git Bash.
+
+## الشارات والحدود
+
+تشير الشارات أعلى الصفحة إلى سير CI لهذا المستودع، ورخصته، وقائمة التقنيات، وإمكانية التشغيل المحلي، والمساهمة. تعرض شارة CI حالة سير العمل في هذا المستودع؛ ولا تثبت وجود CI أو حماية فرع في المستودع الذي يتبنّى القواعد. شارة التقنيات ملخص وليست وعدًا بأن كل بوابة تنطبق على كل مشروع. وتعني عبارة «لا حاجة إلى CI مدفوع» إمكان تشغيل السكربتات محليًا، لا أن كل أداة اختيارية أو خدمة خارجية مجانية.
+
+engineering-rules خط أساس قابل للتهيئة، وليس مراجع كود أو برنامج أمان كاملًا. تغطي البوابات القواعد المهيأة والتقنيات المدعومة فقط، ويعتمد كثير منها على أدوات وأوامر المشروع التي يثبتها الفريق. إذا تعذر تشغيل بوابة مطلوبة، فتبقى نتيجتها `NOT RUN` أو `SKIP` أو `WARN` ولا توصف بأنها نجاح. وظائف CI الخاصة بـ `Flutter` و`Java` في هذا المستودع تجريبية. تستخدم السكربتات `Bash` و`Node`؛ ولا تدعم أصداف Windows الأصلية، لذا استخدم `WSL` أو `Git Bash`. لـ CI المستضاف والأدوات الخارجية شروطها الخاصة في معالجة البيانات. تبقى المراجعة البشرية واختبارات التطبيق وحماية الفرع مسؤولية الفريق.
 
 ## المساهمة
 

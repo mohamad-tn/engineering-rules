@@ -22,8 +22,15 @@ and Windsurf. Exact coverage depends on the selected profile, stack, repository 
 which tools are installed.
 
 ```bash
+# Preview the exact file operations; this does not write files.
 bash skills/engineering-rules/scripts/install.sh --target ./my-project
+# After reviewing the preview, repeat with --yes to apply it.
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --yes
 ```
+
+Without `--yes`, the installer prints a file-by-file preview and changes nothing. Add `--profile auto`
+to preview a conservative profile choice (`lite` without a supported stack, `standard` with one; `strict`
+is never inferred). Review the preview, then repeat the command with `--yes` to write files. It never uses `sudo`.
 
 It detects supported stacks (Node.js, Next.js, React, React Native, Vue, Angular, .NET, Laravel,
 Flutter, Python, Java, Go, Rust, Ruby, Swift, C/C++, Terraform and Docker) and installs a starter
@@ -73,6 +80,33 @@ response, application-specific security testing or protected-branch policy.
   external badge service, not a certification. Hosted CI and branch protection remain optional choices.
 - **An Agent Skill** (`SKILL.md`) so an AI assistant knows how to adopt and follow all of this.
 
+## Start in 60 seconds
+
+From a parent directory, with `./my-project` already checked out as a Git repository:
+
+```bash
+git clone https://github.com/mohamad-tn/engineering-rules.git
+bash engineering-rules/skills/engineering-rules/scripts/install.sh \
+  --target ./my-project --profile standard --dry-run
+bash engineering-rules/skills/engineering-rules/scripts/install.sh \
+  --target ./my-project --profile standard --yes
+cd my-project
+bash .github/scripts/doctor.sh
+```
+
+Review the proposed files before adopting them. The first run can take longer than a minute if pinned tools need to be downloaded. After committing the adoption, run `bash .github/scripts/local-proof.sh` and disclose every `NOT RUN` or `SKIP` result.
+
+## Why not just ask an AI to review?
+
+An AI assistant can explain code and spot context-specific risks, but its review can vary between runs and it may miss a defect. Configured gates apply deterministic checks to every run. When you mark a gate as required in CI, it fails if the check fails or cannot run; branch protection must require that status to block merges. Network-dependent commands can still vary with external services.
+
+The same scripts can run locally and in CI. In local mode, the built-in secret scan runs on your machine; engineering-rules has no service that receives the scanned source or secrets. Project commands and optional tools can still make network requests. Hosted CI processes source and logs under its provider's terms. Results are repeatable for the same inputs and tool versions, but they do not prove software is correct or secure.
+
+## Use it with or without an AI agent
+
+- **Without an agent:** install the files, run `bash .github/scripts/doctor.sh`, review the report, and run `bash .github/scripts/local-proof.sh` after committing the adoption.
+- **With an agent:** ask it to read `AGENTS.md`, make a scoped change, run the configured gates, and report any `NOT RUN` result. For example: “Read `AGENTS.md`, fix issue 42, run the local proof, and report the commit and every gate result. Do not treat a skipped check as a pass.”
+
 ```mermaid
 flowchart LR
     A[Developer or AI assistant] -->|small task| B[Branch]
@@ -86,7 +120,7 @@ flowchart LR
     H -->|only a human merges| I[main]
 ```
 
-## See it work in 60 seconds
+## See the gates catch a real example
 
 The same checkout feature, written twice. First as a typical fast pull request:
 
@@ -195,18 +229,25 @@ advisories of its deliberately old Next.js version.
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
-     --profile standard --org my-org --project my-project --owner my-handle
+     --profile auto --org my-org --project my-project --owner my-handle
+# Review the selected profile and listed file operations, then apply them explicitly.
+bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
+     --profile auto --org my-org --project my-project --owner my-handle --yes
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
 bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT RUN or SKIPPED result
 ```
 
-Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
-`--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
-Nothing is overwritten unless you pass `--force`.
+Options: `--profile lite|standard|strict|auto`, `--stack auto|none|node,go,...`,
+`--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`,
+`--yes`, and `--force`. The default is a no-write preview that lists files it would create and keeps
+existing files. `auto` chooses `lite` if no supported stack is detected and `standard` otherwise;
+`strict` remains a deliberate choice. To replace existing files, first preview with `--force --dry-run`,
+then apply with both `--force --yes`.
 
 Running the documentation gate requires Node.js 22 or newer and the Renovate configuration gate Node.js 24.22.3 or newer, plus npm.
 The first run installs the exact versions pinned in `.github/tool-pins.env` into a user cache (never into your repository); later runs reuse that cache.
@@ -218,15 +259,25 @@ Copy [`skills/engineering-rules`](skills/engineering-rules) into your assistant'
 then ask: *"Adopt the engineering rules in this repository."* The assistant reads
 [`SKILL.md`](skills/engineering-rules/SKILL.md), runs the installer, fills the placeholders and runs the proof.
 For tools that read `AGENTS.md` (Cursor, Codex, Copilot, Gemini and others) the installer also writes small bridge files.
-The repository is also a Claude Code plugin marketplace, and its `skills/` folder can be installed with the open `skills` CLI:
+Optional convenience integrations can install the skill, but the marketplace and release tag are moving references. Prefer the pinned CLI command below, which fixes both the CLI version and source commit. Treat plugin marketplace installation as an explicit choice and review the source first:
 
 ```bash
-# Claude Code plugin marketplace
+# Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
 
-# or, with the open "skills" CLI
-npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+# or, with an exactly versioned skills CLI and a full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules --yes
+```
+
+The full commit SHA pins the skill source. Do not substitute a branch or moving tag for it.
+The v1.1.1 release archive is an optional historical reference, not an immutable source; its tag
+can move. Its installer predates preview-first writes, so do not use it to adopt the current rules.
+If you download it for inspection, verify the English ZIP's SHA-256:
+
+```bash
+curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
+printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
 ```
 
 ### Option C: copy what you need
@@ -245,6 +296,18 @@ Every file stands alone. Take only `gitleaks.toml`, or only the PR-size script, 
 CI runs the same scripts: [`project-gates.yml`](skills/engineering-rules/templates/project-gates.yml)
 for the core gates and one small workflow per stack in
 [`templates/stacks/`](skills/engineering-rules/templates/stacks).
+For a reusable composite action and ready workflow template, see the
+[GitHub Action guide](docs/github-action.md).
+
+## Choose a profile
+
+| Profile | Choose it when | Default emphasis |
+|---|---|---|
+| `lite` | You work solo, prototype, or maintain a small internal tool. | Requires dependency and test gates. Uses a smaller documentation and stack-gate set. |
+| `standard` | You want the default for a team or most applications. | Requires dependency, test, and build gates, with the standard documentation map and audit threshold. |
+| `strict` | You maintain a public library or a security-sensitive or regulated project. | Requires strict stack checks, lints all Markdown, uses a tighter change-size limit, and applies a stricter audit threshold. |
+
+Start with `standard` if you are unsure, then adjust only after reviewing what the selected profile requires. Exact checks depend on the stack and installed tools; see the [profile guide](docs/project-types.md).
 
 ## What is inside
 
@@ -256,8 +319,7 @@ feature-flag expiry · PR size.
 **Stack gates** (per stack): `deps` · `format` · `lint` · `types` · `test` · `build` · `audit` · extras
 such as `bundle-scan`, `secrets-files`, `migrations`, `mod-tidy`.
 
-**Profiles**: `lite` (solo and prototypes: secrets, dependencies, tests) · `standard` (default) ·
-`strict` (teams and public libraries: every gate, lower size limits).
+**Profiles**: choose `lite`, `standard`, or `strict` for the desired required gates and review burden (or `auto` to preview and choose `lite` without a supported stack or `standard` with one; `strict` is never inferred); see [Choose a profile](#choose-a-profile).
 
 **Also**: a rules file starter, PR template, CODEOWNERS, pre-commit hook, Renovate preset, ADR and
 runbook templates, a phase-gate checklist, a delivery-continuity plan (what to do when CI is down),
@@ -295,6 +357,14 @@ More in [`docs/project-types.md`](docs/project-types.md).
 
 Read more: [`docs/how-it-works.md`](docs/how-it-works.md).
 
+## Optional companion
+
+[Code Atlas](https://github.com/mohamad-tn/code-atlas) maps repository structure for focused onboarding and impact analysis. It is a separate project; engineering-rules neither installs nor depends on it. To install its Agent Skill from the v1.7.0 release commit:
+
+```bash
+npx --yes skills@1.11.0 add mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa --skill code-atlas --yes
+```
+
 ## Built for AI agents
 
 The skill is deliberately small, so an agent receives **every** rule without filling its context window.
@@ -317,10 +387,21 @@ without weakening a gate. Token counts are estimates; Arabic uses roughly twice 
 New version of the skill? Refresh the scripts and workflows without losing your edits:
 
 ```bash
-bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --update --yes
 ```
 
-Files you changed are kept and the new version is written next to them as `.new`; an existing different `.new` file is never overwritten. If an update copy fails, the installer restores the managed files and manifest. Your `AGENTS.md`, docs and configs are never touched.
+Run `--update` without `--yes` first to preview each add, update or conflict. Files you changed
+are kept and the new version is written next to them as `.new`; an existing different `.new` file
+is never overwritten. If an update copy fails, the installer restores the managed files and
+manifest. Your `AGENTS.md`, docs and configs are never touched.
+
+## Removing an adoption
+
+If the adoption was committed, review the commit and revert that commit. If it was not committed,
+use the install preview and `git status` to identify only files the installer created, then remove
+those files individually. Do not remove files listed as kept or replace user-edited files. The
+installer has no automatic uninstall mode. If you separately installed the optional hook, remove it
+with `pre-commit uninstall`.
 
 ## How it compares
 
@@ -369,13 +450,16 @@ Some toolchains cannot run everywhere; the exact matrix, and which parts run for
 
 More questions: [`docs/faq.md`](docs/faq.md).
 
-## Roadmap and honest limits
+## Roadmap
 
 - More engines (Kotlin Multiplatform, Elixir, Scala, Deno, Bazel) are welcome: see [CONTRIBUTING](CONTRIBUTING.md#add-a-stack).
 - Architecture tests, migration linting, container build proofs and time-zone matrices are **Planned**: the guide describes them but they depend on your code and database, so they are not turnkey gates.
-- Flutter and Java gates are verified at the command level here, and the repository CI has jobs that run them with real toolchains. Those jobs are marked experimental until they stay green on GitHub.
-- If an optional tool is missing (for example `rustfmt` or `clippy`), that gate is reported as NOT RUN, not as a failure. Required SKIP, NOT RUN or WARN results still prevent a pass; N/A remains reserved for checks that do not apply.
-- The scripts are bash and Node; native Windows shells are not supported. On Windows use WSL or Git Bash.
+
+## Badges and limitations
+
+The badges at the top link to this repository's CI workflow, license, stack list, local-use guidance, and contribution page. The CI badge reports this repository's workflow status; it says nothing about CI or branch protection in an adopting repository. The stack badge is a summary, not a promise that every gate applies to every project. “No paid CI needed” means the scripts can be run locally; it does not mean all optional tools or third-party services are free.
+
+engineering-rules is a configurable baseline, not a code reviewer or a complete security program. Gates cover only configured rules and supported stacks, and many depend on tools and project commands installed by the adopting team. A required gate that cannot run must remain `NOT RUN`, `SKIP`, or `WARN`, not be described as a pass. Flutter and Java CI jobs in this repository are experimental. The scripts use Bash and Node; native Windows shells are unsupported, so use WSL or Git Bash. Hosted CI and third-party tools have their own data-handling terms. Human review, application-specific tests, and branch protection remain the team's responsibility.
 
 ## Contributing
 

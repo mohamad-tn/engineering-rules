@@ -40,7 +40,7 @@ with tempfile.TemporaryDirectory(prefix="er-proof-quality-") as temporary:
     scripts = repo / ".github/scripts"
     scripts.mkdir(parents=True)
     (repo / "docs").mkdir()
-    for name in ("local-proof.sh", "load-env.sh"):
+    for name in ("local-proof.sh", "load-env.sh", "markdown-sanitize.mjs"):
         shutil.copyfile(SOURCE / name, scripts / name)
     # These fixtures deliberately exercise aggregation, never secret or SDK detection.
     for name in ("gitleaks-scan.sh", "docs-check.sh", "pr-size-check.sh"):
