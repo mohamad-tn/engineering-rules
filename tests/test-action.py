@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTION_FILE = ROOT / "action.yml"
 WORKFLOW_FILE = ROOT / ".github/workflow-templates/engineering-rules.yml"
 TEMPLATE_PROPERTIES = ROOT / ".github/workflow-templates/engineering-rules.properties.json"
-ACTION_COMMIT = "8e031d861cd2053c6109ca3a0e53d667881da52d"
+ACTION_COMMIT = "2bdfdb7af0b354f5017ce540b24ef0b691bc138b"
 failed = 0
 passed = 0
 

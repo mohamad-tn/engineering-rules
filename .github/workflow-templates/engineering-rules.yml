@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Run engineering-rules
-        uses: mohamad-tn/engineering-rules@8e031d861cd2053c6109ca3a0e53d667881da52d # v1.0.0 (initial action API marker; immutable SHA is authoritative)
+        uses: mohamad-tn/engineering-rules@2bdfdb7af0b354f5017ce540b24ef0b691bc138b # v1.0.0 (initial action API marker; immutable SHA is authoritative)
         with:
           profile: standard
           base-sha: ${{ github.event.pull_request.base.sha || '' }}

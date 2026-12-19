@@ -12,6 +12,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- Updated the reusable Action workflow template pin to the squash-merged main commit that introduced the Action.
 - Reworked the English and Arabic README, profile guides, and static site with a short quick start, AI-agent and no-agent examples, profile-selection guidance, badge explanations, and limitations. Pages now redeploys when `docs/` changes.
 - Release verification now waits only for the required same-commit CI gates; optional experimental jobs can fail, remain in progress, or be cancelled without blocking release evidence. Required stack-gate SKIP detection remains enforced.
 - Documentation-only changes continue to run every required gate but skip optional experimental platform/toolchain jobs. CI reuses pinned npm and Python dependency caches; superseded PR runs continue to be cancelled.
