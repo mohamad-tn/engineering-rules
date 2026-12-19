@@ -78,6 +78,9 @@ find_script() {
   return 1
 }
 
+markdown_sanitizer="$(find_script markdown-sanitize.mjs)" || { echo "Markdown sanitizer is missing; refusing to render proof." >&2; exit 2; }
+command -v node >/dev/null 2>&1 || { echo "Node.js is required to sanitize proof output; refusing to render Markdown." >&2; exit 2; }
+
 # Profile (thresholds, required stack gates) and tool pins are shared with CI.
 profile="${ENGINEERING_RULES_ENV:-.github/engineering-rules.env}"
 er_load_env "$profile"
@@ -91,6 +94,8 @@ if [[ -z "$base" ]]; then
   base="$(git merge-base "origin/${default_branch}" HEAD 2>/dev/null || true)"
 fi
 [[ -n "$base" ]] || { echo "Cannot find a base commit. Pass --base <sha> (is origin/${default_branch} fetched?)." >&2; exit 2; }
+[[ "$base" =~ ^[[:xdigit:]]{7,64}$ ]] || { echo "--base must be a hexadecimal commit SHA (7-64 characters)." >&2; exit 2; }
+base="$(git rev-parse --verify "${base}^{commit}" 2>/dev/null)" || { echo "--base does not resolve to a commit." >&2; exit 2; }
 [[ -n "$title" ]] || title="$(git log -1 --format=%s)"
 if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
   echo "Uncommitted tracked or untracked changes: results belong to a commit. Commit or remove them first." >&2
@@ -123,7 +128,8 @@ gate() {
     jrows+=("${name}	FAIL	${shown}")
     failed=1
   fi
-  details+=("<details><summary>${name} output (last 40 lines)</summary>"$'\n\n```text\n'"$(tail -n 40 "$log")"$'\n```\n\n</details>')
+  safe_log="$(tail -n 40 "$log" | node "$markdown_sanitizer" block)"
+  details+=("<details><summary>${name} output (last 40 lines; sanitized and capped)</summary>"$'\n\n```text\n'"${safe_log}"$'\n```\n\n</details>')
   rm -f "$log"
 }
 
@@ -187,7 +193,8 @@ elif [[ -f "${here}/stack-gates.sh" ]]; then
     3) results+=("| Stack gates | \`stack-gates.sh\` | N/A (no supported stack found) |"); jrows+=("Stack gates	NA	stack-gates.sh") ;;
     *) results+=("| Stack gates | \`stack-gates.sh\` | **FAIL** (exit ${stack_status}) |"); jrows+=("Stack gates	FAIL	stack-gates.sh"); failed=1 ;;
   esac
-  details+=("<details><summary>Stack gates output (last 60 lines)</summary>"$'\n\n```text\n'"$(tail -n 60 "$stack_log")"$'\n```\n\n</details>')
+  safe_log="$(tail -n 60 "$stack_log" | node "$markdown_sanitizer" block)"
+  details+=("<details><summary>Stack gates output (last 60 lines; sanitized and capped)</summary>"$'\n\n```text\n'"${safe_log}"$'\n```\n\n</details>')
   rm -f "$stack_log"
 else
   not_run "Stack gates" "stack-gates.sh" "script not found"
@@ -202,7 +209,8 @@ fi
   echo "### Local gate proof (hosted CI was not used)"
   echo
   echo "- Commit: \`${head_sha}\` (base \`${base}\`)"
-  echo "- Title checked: ${title}"
+  safe_title="$(printf '%s' "$title" | node "$markdown_sanitizer" cell 160)"
+  echo "- Title checked: ${safe_title}"
   echo "- Run at: $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(uname -sm)"
   echo
   echo "| Gate | Command | Result |"

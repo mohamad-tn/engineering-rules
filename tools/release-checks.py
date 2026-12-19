@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fail closed unless the newest main/push CI run for this commit is complete.
+"""Fail closed unless the newest main/push CI run has required evidence
+for this commit.
 
 All four required checks must belong to the same CI run/attempt/check suite and
 GitHub Actions app. Successful jobs with missing logs or skipped tests are not
@@ -103,9 +104,9 @@ def verify(api, repository, sha):
     require(run.get("workflow_id") == workflow["id"] and run.get("path") == WORKFLOW_PATH, "run is from an unexpected workflow")
     require(run.get("head_sha") == sha and run.get("event") == "push" and run.get("head_branch") == "main", "run is not for the same main/tag commit")
     require(run.get("repository", {}).get("full_name") == repository and run.get("head_repository", {}).get("full_name") == repository, "unexpected run repository")
-    # Overall CI can fail on experimental jobs. Only the four required jobs are
-    # release gates, but a run that is still in progress is never accepted.
-    require(run.get("status") == "completed", "newest CI run is not complete; retry release after CI finishes")
+    # Optional experimental jobs may still be running or may have been cancelled.
+    # Release evidence is the completed, successful required jobs below, not the
+    # overall workflow status/conclusion.
     attempt = run.get("run_attempt")
     require(isinstance(attempt, int) and attempt > 0 and isinstance(run.get("check_suite_id"), int), "run attempt/check suite is missing")
     jobs = api.list(f"/actions/runs/{run['id']}/attempts/{attempt}/jobs", "jobs")

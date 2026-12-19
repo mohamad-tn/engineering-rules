@@ -13,14 +13,22 @@ The profile is a small file, `.github/engineering-rules.env`. Edit any value lat
 ## A new repository
 
 ```bash
+# Preview the file operations first.
 bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile standard
+# After review, repeat with --yes to apply.
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile standard --yes
 ```
 
-Fill the placeholders, run `doctor.sh`, commit, run `local-proof.sh`. Done.
+The default is a no-write preview that lists each file to create and keeps existing files. Review it,
+then repeat with `--yes` to apply it. To replace files, preview with `--force --dry-run`, then apply
+with `--force --yes`. Installation never uses `sudo`. Fill the placeholders, run `doctor.sh`,
+commit, then run `local-proof.sh`.
 
 ## An existing repository (the realistic path)
 
-1. Install with `--profile lite`. Nothing is overwritten.
+1. Preview with `--profile lite`; add `--yes` only after reviewing the listed file operations.
+   To replace existing files, first preview with `--force --dry-run`, then apply with
+   `--force --yes`.
 2. Run `bash .github/scripts/local-proof.sh`. Expect failures; they are your backlog.
 3. Fix the ones that matter first: committed secrets (rotate them), then missing lockfiles, then failing tests.
 3b. Messy old markdown does not block you: in profiles `lite` and `standard` only the files a pull request changes are linted and link-checked (`DOCS_LINT_SCOPE=all` lints everything).
@@ -50,14 +58,26 @@ reviewed commit, so a repository cannot weaken a gate. Keep one `AGENTS.md`; ope
 ## Upgrading the installed rules
 
 ```bash
+# Preview each add, update, and conflict first.
 bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
+# After review, repeat with --yes to apply.
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --update --yes
 ```
 
-`--update` refreshes only what the skill owns (`.github/scripts/**` and the gate workflows). It remembers what it installed in
+Run `--update` without `--yes` first. The preview lists each add, update, and conflict. `--update`
+refreshes only what the skill owns (`.github/scripts/**` and the gate workflows). It remembers what it installed in
 `.github/engineering-rules.manifest`: a file you did not touch is updated; a file you edited is kept and the new version is written
 next to it as `.new`, so you can compare and merge. A different existing `.new` is never overwritten. If copying an update fails, the
 installer restores the managed files and manifest. `AGENTS.md`, docs, CODEOWNERS and configs are never touched. If `.github/tool-pins.env`
 differs from the new version's pins, you are told.
+
+## Removing an adoption
+
+For a committed adoption, review and revert the adoption commit. For an uncommitted adoption, use
+the preview and `git status` to identify only files the installer created, then remove those files
+individually. Keep files listed as kept and any file you or a teammate edited. There is no automatic
+uninstall command. If you chose to install the optional local hook, run `pre-commit uninstall` to
+remove `.git/hooks/pre-commit`.
 
 ## Branch protection (a setting, not a file)
 
