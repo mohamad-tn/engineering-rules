@@ -3,37 +3,58 @@
 
 # دليل التبنّي
 
-## اختر نمطًا (Profile)
+## اختر إعدادًا مسبقًا أو نمطًا (Profile)
 
-| النمط | لمن | حد الحجم (تحذير / فشل) | بوابات التقنية المطلوبة |
-|---|---|---|---|
-| `lite` | العمل الفردي والنماذج الأولية | 600 / 1200 | `deps` و`test` |
-| `standard` | معظم المنتجات (الافتراضي) | 400 / 800 | `deps` و`test` و`build` |
-| `strict` | الفرق والمنتجات المنظَّمة والمكتبات العامة | 300 / 600 | كما في standard مع `format` و`lint` و`types` و`audit` |
+| الإعداد (`--preset`) | النمط الحالي | لمن | حد الحجم (تحذير / فشل) | بوابات التقنية المطلوبة |
+|---|---|---|---|---|
+| `solo` | `lite` | العمل الفردي والنماذج الأولية | 600 / 1200 | `deps` و`test` |
+| `startup` | `standard` (الافتراضي) | الفرق الصغيرة ومعظم المنتجات | 400 / 800 | `deps` و`test` و`build` |
+| `enterprise` | `strict` | الفرق والمنتجات المنظَّمة والمكتبات العامة | 300 / 600 | كما في standard مع `format` و`lint` و`types` و`audit` |
 
-النمط ملف صغير هو `.github/engineering-rules.env`. عدّل أي قيمة فيه لاحقًا.
+هذه أسماء موجهة لحجم الفريق للأنماط الحالية؛ ويبقى `--profile lite|standard|strict` مدعومًا.
+استخدم أحد الخيارين دون الجمع بينهما. إنها نقاط بداية وليست شهادات امتثال. لا يُكتب النمط المختار إلى `.github/engineering-rules.env`
+إلا إذا لم يكن الملف موجودًا؛ استخدم `--force` فقط عند رغبتك المتعمدة في استبدال ملف موجود.
+يمكنك تعديل أي قيمة لاحقًا.
+
+## معاينة التهيئة الذكية
+
+اعرض معاينة لاختيار نمط محافظ والملفات التي ينوي المثبّت كتابتها:
+
+<div dir="ltr">
+
+```bash
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --profile auto
+```
+
+</div>
+
+يختار `auto` النمط `lite` عند عدم اكتشاف تقنية مدعومة، و`standard` عند اكتشاف تقنية مدعومة واحدة أو أكثر. ولا يخمّن `strict` لأن المتطلبات التنظيمية أو الأمنية لا يمكن استنتاجها بموثوقية؛ اختر `--profile strict` عمدًا. وأي خطأ في اكتشاف التقنية يوقف الاختيار التلقائي قبل الكتابة. راجع المعاينة، ثم أعد تشغيل الأمر نفسه مع `--yes` لتطبيقه. تبقى الملفات الموجودة محمية ما لم تمرّر `--force`.
 
 ## مستودع جديد
 
 <div dir="ltr">
 
 ```bash
-bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile standard
+# Preview the file operations first (you can also use --preset solo|startup|enterprise).
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --preset startup
+# After review, repeat with --yes to apply.
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --preset startup --yes
 ```
 
 </div>
 
-املأ الأماكن المحجوزة، وشغّل `doctor.sh`، واحفظ في commit، وشغّل `local-proof.sh`. انتهى.
+الوضع الافتراضي معاينة بلا كتابة تسرد الملفات التي ستُنشأ وتُبقي الملفات الموجودة. راجعها، ثم أعد الأمر مع `--yes` للتطبيق. لاستبدال ملفات، اعرض المعاينة الدقيقة بالأمر `--force --dry-run`، ثم طبّقها باستخدام `--force --yes`. لا يستخدم التثبيت `sudo`. املأ الأماكن المحجوزة، وشغّل `doctor.sh`، واحفظ في commit، ثم شغّل `local-proof.sh`.
 
 ## مستودع قائم (الطريق الواقعي)
 
-1. ثبّت بالنمط `--profile lite`. لا يُكتب فوق أي شيء.
+1. اعرض معاينة بالإعداد `--preset solo` (النمط `lite`)؛ وأضف `--yes` بعد مراجعة عمليات الملفات المعروضة. لاستبدال ملفات موجودة، اعرض أولًا المعاينة الدقيقة بالأمر `--force --dry-run`، ثم طبّقها باستخدام `--force --yes`.
 2. شغّل `bash .github/scripts/local-proof.sh`. توقّع إخفاقات؛ هي قائمة عملك المتراكمة.
 3. أصلح الأهم أولًا: الأسرار المرفوعة (غيّرها)، ثم ملفات القفل الناقصة، ثم الاختبارات الفاشلة.
 3أ. الـ Markdown القديم الفوضوي لا يمنعك: في النمطين `lite` و`standard` تُفحص فقط الملفات التي يغيّرها طلب الدمج وتُفحص روابطها (والخيار `DOCS_LINT_SCOPE=all` يفحص كل شيء).
 3ب. أسرار قديمة في التاريخ: غيّرها، وسجّل ADR، ثم اضبط `SECRET_SCAN_FROM=<commit التبنّي>` في `.github/engineering-rules.env`. عندها يغطي الفحص الـ commits الأحدث فقط ويقول ذلك بوضوح.
 4. لبوابة لا تستطيع تحقيقها الآن، عطّلها **عن قصد**: `STACK_SKIP_GATES=audit` في `.github/engineering-rules.env` مع تعليق مؤرَّخ ومهمة لإزالته. البوابة التي عطّلتها تخرج من قائمة المطلوب؛ أما التي «لا تفعل شيئًا» بصمت فلا تخرج.
-5. انتقل إلى `standard` عندما ينجح `lite`، ثم `strict` عندما تريد.
+5. انتقل إلى `--preset startup` (`standard`) عندما ينجح `lite`، ثم إلى `--preset enterprise`
+   (`strict`) عندما يصبح فريقك مستعدًا للبوابات المطلوبة الأكثر صرامة.
 
 تاريخ قديم فيه سر: غيّر السر. إعادة كتابة تاريخ مشترك قرار منفصل؛ ولا يُوجَّه فحص الأسرار نحو الـ commits الجديدة فقط إلا بعملية فريقك، وليس بملف تجاهل أبدًا.
 
@@ -50,12 +71,19 @@ bash skills/engineering-rules/scripts/install.sh --target ./my-project --profile
 <div dir="ltr">
 
 ```bash
+# Preview each add, update, and conflict first.
 bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update
+# After review, repeat with --yes to apply.
+bash skills/engineering-rules-ar/scripts/install.sh --target ./my-project --update --yes
 ```
 
 </div>
 
-الخيار `--update` يحدّث فقط ما تملكه المهارة (`.github/scripts/**` وملفات الـ workflow الخاصة بالبوابات). ويتذكر ما ثبّته في `.github/engineering-rules.manifest`: الملف الذي لم تلمسه يُحدَّث؛ والملف الذي عدّلته يبقى كما هو وتُكتب النسخة الجديدة بجانبه بامتداد `.new` لتقارن وتدمج. لا يستبدل المثبّت ملف `.new` موجودًا ومختلفًا. وإذا فشل نسخ ملف أثناء التحديث، يعيد الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق وCODEOWNERS والإعدادات فلا تُمَسّ أبدًا. وإذا اختلف `.github/tool-pins.env` عن تثبيتات النسخة الجديدة فيُخبَرك بذلك.
+شغّل `--update` أولًا دون `--yes`؛ فالمعاينة تسرد كل إضافة وتحديث وتعارض. يحدّث الخيار `--update` فقط ما تملكه المهارة (`.github/scripts/**` وملفات الـ workflow الخاصة بالبوابات). ويتذكر ما ثبّته في `.github/engineering-rules.manifest`: الملف الذي لم تلمسه يُحدَّث؛ والملف الذي عدّلته يبقى كما هو وتُكتب النسخة الجديدة بجانبه بامتداد `.new` لتقارن وتدمج. لا يستبدل المثبّت ملف `.new` موجودًا ومختلفًا. وإذا فشل نسخ ملف أثناء التحديث، يعيد الملفات المُدارة وملف manifest إلى حالتهما السابقة. أما `AGENTS.md` والوثائق وCODEOWNERS والإعدادات فلا تُمَسّ أبدًا. وإذا اختلف `.github/tool-pins.env` عن تثبيتات النسخة الجديدة فيُخبَرك بذلك.
+
+## إزالة التبنّي
+
+إذا حُفظ التبنّي في commit، راجعه ثم ألغِه بـ revert. وإذا لم يُحفظ، استخدم المعاينة و`git status` لتحديد الملفات التي أنشأها المثبّت فقط، ثم احذفها واحدًا واحدًا. أبقِ الملفات التي تركها المثبّت أو أي ملف عدّلته أنت أو أحد أعضاء الفريق. لا توجد إزالة آلية. وإذا اخترت تثبيت الخطاف المحلي الاختياري، شغّل `pre-commit uninstall` لإزالة `.git/hooks/pre-commit`.
 
 ## حماية الفرع (إعداد وليس ملفًا)
 

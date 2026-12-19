@@ -6,9 +6,42 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Release plan
+
+- The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. Keep the tag unchanged. The next planned release is `v1.2.1`; carry forward the changes recorded under `[1.2.0]`.
+
+### Changed
+
+- Updated the reusable Action workflow template pin to the squash-merged main commit that introduced the Action.
+- Reworked the English and Arabic README, profile guides, and static site with a short quick start, AI-agent and no-agent examples, profile-selection guidance, badge explanations, and limitations. Pages now redeploys when `docs/` changes.
+- Release verification now waits only for the required same-commit CI gates; optional experimental jobs can fail, remain in progress, or be cancelled without blocking release evidence. Required stack-gate SKIP detection remains enforced.
+- Documentation-only changes continue to run every required gate but skip optional experimental platform/toolchain jobs. CI reuses pinned npm and Python dependency caches; superseded PR runs continue to be cancelled.
+- Updated pinned GitHub Actions for Node, Flutter, Ruby, Go, and .NET CI (#1–#3, #12, #20, #36, #37), and synchronized markdownlint tooling to 0.24.2 (#16).
+
+### Fixed
+
+- CI installed hadolint and OpenTofu but never put them on `PATH`, so the Docker and Terraform fixtures were always skipped and the release evidence check refused every tag; they now run (#19).
+
+### Security
+
+- Added explicit untrusted-input guidance to both skills and bounded/escaped Markdown rendering for installer plans, gate reports and local proof output.
+- Made installer writes preview-first with explicit `--yes`, made `--force` require `--yes`, and documented manual uninstall and optional local-hook removal.
+- Pinned documented skill sources and CLI versions, added SHA-256 verification for the optional release archive, and clarified the risks of mutable marketplace and release-tag references.
+
 ### Added
 
-- Optional Code Atlas boundary-check documentation and a standalone pull-request workflow pinned to v1.7.0. It is not installed by default; the workflow requires a boundary config and grants `pull-requests: write` for same-repository comments.
+- Optional Code Atlas boundary-check documentation and a standalone pull-request workflow pinned to v1.8.0. It is not installed by default; the workflow requires a boundary config and grants `pull-requests: write` for same-repository comments.
+- Bilingual rule examples (`references/rule-examples.md` and indexed files in EN and AR) with stable IDs, why, good, and bad examples for all 61 rules (U1–U21, S1–S15, D-A1–D-E4), verified by `tests/test-rule-examples.py`.
+- `install.sh --preset solo|startup|enterprise` adds audience-oriented aliases for the `lite|standard|strict` profiles (mutually exclusive with `--profile`, preserving preview-first `--yes` behavior).
+- `local-proof.sh` now reports a local compliance gate summary (configured, ran, PASS/FAIL/N/A/NOT RUN/SKIPPED/unknown counts and score percentage in Markdown and JSON) plus an opt-in `--badge <file>` local static SVG badge with path/symlink safety and zero external badge services.
+- `install.sh --profile auto` detects supported stacks and conservatively selects `lite` or `standard` (never `strict`), previewing the selected profile and planned file operations before writing until `--yes` is passed.
+- A SHA-pinned reusable composite GitHub Action, ready workflow template, secure environment-mapped inputs, and bilingual adoption guide.
+- CI parity checks now compare the English and Arabic skill file lists, declared rule IDs and skill versions.
+- Documented Code Atlas only as an optional, full-SHA-pinned companion; it is not a dependency.
+
+### Removed
+
+- Removed the unreferenced legacy `assets/build/make-site.py`; Pages and site tests use `tools/build-site.py`.
 
 ## [1.2.0] - 2026-12-07
 

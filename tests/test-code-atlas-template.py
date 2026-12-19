@@ -19,9 +19,9 @@ check(
     "Arabic workflow template is byte-identical",
 )
 check(
-    "mohamad-tn/code-atlas@053b642a449723f32caf53e75dc9ee49e4b115aa # v1.7.0" in template
+    "mohamad-tn/code-atlas@f45583c80f36aea57430122181ae9c72faf8b116 # v1.8.0" in template
     and "mohamad-tn/code-atlas@v1" not in template,
-    "Code Atlas action is pinned to the verified full v1.7.0 commit",
+    "Code Atlas action is pinned to the verified full v1.8.0 commit",
 )
 check("check_boundaries: true" in template, "strict boundary checks are explicitly enabled")
 check("fetch-depth: 0" in template, "full Git history is fetched for base comparison")
