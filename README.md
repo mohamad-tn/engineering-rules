@@ -96,6 +96,8 @@ bash .github/scripts/doctor.sh
 
 Review the proposed files before adopting them. The first run can take longer than a minute if pinned tools need to be downloaded. After committing the adoption, run `bash .github/scripts/local-proof.sh` and disclose every `NOT RUN` or `SKIP` result.
 
+Using an AI coding agent? You can also install the skill directly with `npx skills add mohamad-tn/engineering-rules` (see [Option B](#option-b-as-an-agent-skill) for English/Arabic skill flags and the SHA-pinned command).
+
 ## Why not just ask an AI to review?
 
 An AI assistant can explain code and spot context-specific risks, but its review can vary between runs and it may miss a defect. Configured gates apply deterministic checks to every run. When you mark a gate as required in CI, it fails if the check fails or cannot run; branch protection must require that status to block merges. Network-dependent commands can still vary with external services.
@@ -266,13 +268,19 @@ For tools that read `AGENTS.md` (Cursor, Codex, Copilot, Gemini and others) the 
 Optional convenience integrations can install the skill, but the marketplace and release tag are moving references. Prefer the pinned CLI command below, which fixes both the CLI version and source commit. Treat plugin marketplace installation as an explicit choice and review the source first:
 
 ```bash
+# Quick install via skills CLI (interactive, or select the skill directly)
+npx skills add mohamad-tn/engineering-rules
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+
+# Recommended: exact skills CLI version and full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules --yes
+
 # Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
-
-# or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules --yes
 ```
+
+Pass `--skill engineering-rules` for English or `--skill engineering-rules-ar` for Arabic.
 
 The full commit SHA pins the skill source. Do not substitute a branch or moving tag for it.
 Alternatively, download the `v1.3.0` release archive and verify its SHA-256 (matching `SHA256SUMS`

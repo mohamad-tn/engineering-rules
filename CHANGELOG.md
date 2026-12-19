@@ -6,6 +6,17 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-19
+
+### Added
+
+- Added GitHub Marketplace branding (`icon: shield`, `color: blue`) to `action.yml` with a regression test in `tests/test-action.py`.
+- Documented `npx skills add mohamad-tn/engineering-rules` (English and Arabic skill flags alongside the SHA-pinned CLI command) across `README.md`, `README.ar.md`, `docs/adoption-guide.md`, `docs/ar/adoption-guide.md`, and the bilingual landing page.
+
+### Changed
+
+- Synchronized README, static site, workflow template, and GitHub Action documentation pins and release-archive checksums with the published `v1.3.0` release.
+
 ## [1.3.0] - 2026-12-19
 
 ### Release note

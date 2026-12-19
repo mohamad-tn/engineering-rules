@@ -13,6 +13,17 @@ remains supported. Use one selector, not both. Presets are starting points, not 
 written to `.github/engineering-rules.env` only when that file does not already exist; use `--force`
 only when you deliberately want to replace an existing file. You can edit any value later.
 
+## Install as an Agent Skill
+
+If you use an AI coding agent that supports Agent Skills, install the skill directly with `npx skills add`:
+
+```bash
+npx skills add mohamad-tn/engineering-rules
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+```
+
+Use `--skill engineering-rules` for English or `--skill engineering-rules-ar` for Arabic. For reproducible team or CI installs, prefer the full-SHA-pinned `npx --yes skills@1.11.0 add ...` command in [`README.md`](../README.md#option-b-as-an-agent-skill).
+
 ## Smart init preview
 
 Preview a conservative profile choice and the exact files the installer plans to write:

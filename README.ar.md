@@ -83,6 +83,8 @@ bash .github/scripts/doctor.sh
 
 راجع الملفات المقترحة قبل اعتمادها. قد يتجاوز التشغيل الأول دقيقة إذا احتاج إلى تنزيل أدوات مثبّتة. بعد اعتماد الملفات وحفظها في commit، شغّل `bash .github/scripts/local-proof.sh` وأفصح عن كل نتيجة `NOT RUN` أو `SKIP`.
 
+تستخدم وكيل برمجة بالذكاء الاصطناعي؟ يمكنك أيضًا تثبيت المهارة مباشرة بالأمر `npx skills add mohamad-tn/engineering-rules` (راجع [الخيار ب](#الخيار-ب-كمهارة-وكيل-agent-skill) لاختيار النسخة العربية أو الإنجليزية والأمر المثبّت بالبصمة).
+
 ## لماذا لا أطلب من الذكاء الاصطناعي المراجعة فقط؟
 
 يمكن لمساعد الذكاء الاصطناعي شرح الكود واكتشاف مخاطر مرتبطة بسياقه، لكن مراجعته قد تختلف بين تشغيل وآخر وقد تفوته علة. تطبّق البوابات المهيأة فحوصًا حتمية في كل تشغيل. إذا جعلت بوابة مطلوبة في CI، فسيفشل التشغيل عند فشلها أو تعذر تشغيلها؛ ويجب أن تشترط حماية الفرع هذه الحالة لمنع الدمج. وقد تختلف الأوامر المعتمدة على الشبكة باختلاف الخدمات الخارجية.
@@ -269,15 +271,21 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 <div dir="ltr">
 
 ```bash
+# Quick install via skills CLI (interactive, or select the skill directly)
+npx skills add mohamad-tn/engineering-rules
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
+
+# Recommended: exact skills CLI version and full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules-ar --yes
+
 # Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
-
-# or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules-ar --yes
 ```
 
 </div>
+
+مرّر `--skill engineering-rules-ar` للنسخة العربية أو `--skill engineering-rules` للنسخة الإنجليزية.
 
 يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. يمكنك أيضًا تنزيل أرشيف الإصدار `v1.3.0` (النسخة الإنجليزية) والتحقّق من بصمة SHA-256 الخاصة به (المطابقة لملف `SHA256SUMS` في الإصدار، حيث تتوفر أيضًا النسخة العربية `engineering-rules-ar-1.3.0.zip`):
 

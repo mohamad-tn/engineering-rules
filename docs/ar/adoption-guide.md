@@ -16,6 +16,21 @@
 إلا إذا لم يكن الملف موجودًا؛ استخدم `--force` فقط عند رغبتك المتعمدة في استبدال ملف موجود.
 يمكنك تعديل أي قيمة لاحقًا.
 
+## التثبيت كمهارة وكيل (Agent Skill)
+
+إذا كنت تستخدم وكيل برمجة يدعم مهارات الوكلاء (Agent Skills)، ثبّت المهارة مباشرة عبر `npx skills add`:
+
+<div dir="ltr">
+
+```bash
+npx skills add mohamad-tn/engineering-rules
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
+```
+
+</div>
+
+استخدم `--skill engineering-rules-ar` للعربية أو `--skill engineering-rules` للإنجليزية. لتثبيتات الفرق أو التكامل المستمر القابلة للتكرار، فضّل الأمر المثبّت بالبصمة الكاملة `npx --yes skills@1.11.0 add ...` في [`README.ar.md`](../../README.ar.md#الخيار-ب-كمهارة-وكيل-agent-skill).
+
 ## معاينة التهيئة الذكية
 
 اعرض معاينة لاختيار نمط محافظ والملفات التي ينوي المثبّت كتابتها:

@@ -33,6 +33,14 @@ T = {
   h1="Practical engineering guardrails for AI-assisted and human-written code.",
   lead="Add a compact AGENTS.md and reusable checks to an existing Git repository. Run them locally or wire the same scripts into CI; results depend on the selected profile, stack, repository configuration and installed tools.",
   cta="View the source on GitHub", cta2="Read the adoption guide", install_label="Quick start for an existing Git repository",
+  skill_install_h="Or install as an Agent Skill",
+  skill_install_p="Install directly with npx skills add (or use the pinned CLI version and commit SHA below for reproducible setups):",
+  skill_install_code="""# Quick install (English or Arabic skill)
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
+
+# Recommended: exact skills CLI version and full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules --yes""",
   preview_note="Preview the automatic stack/profile choice and planned files (writes nothing):", apply_note="After reviewing the plan, apply it:",
   problem_h="The problem", problem_p="Writing code has never been faster. Reviewing it has not. These failures slip through:",
   problems=[("Committed secrets", "A .env file or key in git history turns rotation into an incident."),
@@ -104,6 +112,14 @@ bash .github/scripts/local-proof.sh""",
   h1="حواجز هندسية عملية للكود المدعوم بالذكاء الاصطناعي والكود البشري.",
   lead="أضف ملف AGENTS.md مختصرًا وفحوصًا قابلة لإعادة الاستخدام إلى مستودع Git قائم. شغّلها محليًا أو اربط السكربتات نفسها بـ CI؛ وتعتمد النتائج على النمط والتقنية وإعدادات المستودع والأدوات المثبّتة.",
   cta="استعرض المصدر على GitHub", cta2="اقرأ دليل التبنّي", install_label="بدء سريع لمستودع Git قائم",
+  skill_install_h="أو ثبّتها كمهارة وكيل (Agent Skill)",
+  skill_install_p="ثبّت المهارة مباشرة عبر npx skills add (أو استخدم الأمر المثبّت بإصدار الأداة وبصمة الـ commit الكاملة للتثبيتات القابلة للتكرار):",
+  skill_install_code="""# Quick install (Arabic or English skill)
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
+npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+
+# Recommended: exact skills CLI version and full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules-ar --yes""",
   preview_note="اعرض معاينة لاختيار التقنية والنمط والملفات دون كتابة:", apply_note="بعد مراجعة الخطة، طبّقها:",
   problem_h="المشكلة", problem_p="كتابة الكود لم تكن يومًا أسرع، لكن مراجعته لم تتسارع. وهذه الأخطاء تمر:",
   problems=[("أسرار مرفوعة", "ملف .env أو مفتاح في تاريخ Git يحوّل تغيير المفتاح إلى حادثة."),
@@ -288,6 +304,7 @@ cd my-project
 bash .github/scripts/doctor.sh
 # After committing the adoption and fetching the base branch:
 bash .github/scripts/local-proof.sh</code></pre>
+<h3>{e(t['skill_install_h'])}</h3><p>{e(t['skill_install_p'])}</p><pre><code>{e(t['skill_install_code'])}</code></pre>
 <h2>{e(t['problem_h'])}</h2><p>{e(t['problem_p'])}</p><div class="grid">{problems}</div>
 <h2>{e(t['how_h'])}</h2><div class="grid">{how}</div>
 <h2>{e(t['demo_h'])}</h2><p>{e(t['demo_p'])}</p>
