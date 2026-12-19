@@ -14,7 +14,7 @@ The root `action.yml` runs the same `local-proof.sh` gates used by the installer
 Pass pull-request fields as workflow inputs. The action maps every input through step-level environment variables and validates labels as JSON; it does not interpolate event text into shell source. `actions/checkout` must fetch the full history (`fetch-depth: 0`), because the secret scan checks Git history and the diff gates need the base commit.
 
 The selected profile supplies defaults. If `.github/engineering-rules.env` exists, its simple `KEY=VALUE` entries take precedence over those defaults; the file is parsed as data, not sourced as shell. Repository-owned `.gitleaks.toml`, `docs/docs-map.yml`, `.github/docs-check/required-docs.json`, `.github/docs-check/.markdownlint.jsonc`, and `.github/scripts/pr-size-exclude.txt` are used when present. Otherwise the action uses its bundled templates. Tool versions and checksums come from the pinned action revision.
-The template's `v1.0.0` comment is an initial action-API marker only; the full SHA is authoritative, and this change creates no tag or release.
+The template's `v1.3.0` comment identifies the release; the full commit SHA is authoritative.
 
 ## Security and limitations
 
@@ -22,4 +22,4 @@ The workflow template uses `pull_request`, read-only `contents` permission, and 
 
 Use an Ubuntu x86_64 runner (the template selects `ubuntu-24.04`). Bash and Node.js are set up by the workflow/action; pinned security and documentation tools may be downloaded and checksum-verified, and package-manager/audit commands can use the network. Existing repositories may fail until they add or customize the required documentation and configuration files. A missing required tool or gate is not treated as a pass; unsupported stacks are reported as not applicable.
 
-The composite action is prepared for review, but this PR does not publish it to GitHub Marketplace or create a release/tag. The repository maintainer handles publication after review and merge.
+The composite action is shipped in release `v1.3.0` and pinned by full commit SHA (`2c6e4e2442b23f53651fd379953fb4cfb331149b`) in the ready workflow template.

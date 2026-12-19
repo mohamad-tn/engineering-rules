@@ -229,7 +229,7 @@ advisories of its deliberately old Next.js version.
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
-git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
+git -C engineering-rules checkout 2c6e4e2442b23f53651fd379953fb4cfb331149b
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
      --profile auto --org my-org --project my-project --owner my-handle
@@ -271,17 +271,16 @@ Optional convenience integrations can install the skill, but the marketplace and
 /plugin install engineering-rules@engineering-rules
 
 # or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules --yes
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules --yes
 ```
 
 The full commit SHA pins the skill source. Do not substitute a branch or moving tag for it.
-The v1.1.1 release archive is an optional historical reference, not an immutable source; its tag
-can move. Its installer predates preview-first writes, so do not use it to adopt the current rules.
-If you download it for inspection, verify the English ZIP's SHA-256:
+Alternatively, download the `v1.3.0` release archive and verify its SHA-256 (matching `SHA256SUMS`
+on the release):
 
 ```bash
-curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
-printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
+curl -fL -o engineering-rules-1.3.0.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.3.0/engineering-rules-1.3.0.zip
+printf '%s  %s\n' 'cbb2d88f9152cca41a02eb38df9e01806588ba0951a20bf2f5157471f6e7183a' 'engineering-rules-1.3.0.zip' | sha256sum -c -
 ```
 
 ### Option C: copy what you need

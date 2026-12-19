@@ -278,7 +278,7 @@ def page(lang):
 <h2>{e(t['quick_h'])}</h2><p>{e(t['quick_p'])}</p><pre><code>{e(t['quick_code'])}</code></pre>
 <h2>{e(t['install_label'])}</h2>
 <pre><code>git clone {REPO}.git engineering-rules
-git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
+git -C engineering-rules checkout 2c6e4e2442b23f53651fd379953fb4cfb331149b
 # Run from a parent directory with an existing Git checkout named my-project.
 {e(t['preview_note'])}
 {e(install)}

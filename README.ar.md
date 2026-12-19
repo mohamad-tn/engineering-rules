@@ -240,7 +240,7 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
-git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
+git -C engineering-rules checkout 2c6e4e2442b23f53651fd379953fb4cfb331149b
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
      --profile auto --org my-org --project my-project --owner my-handle
@@ -274,18 +274,18 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 /plugin install engineering-rules@engineering-rules
 
 # or, with an exactly versioned skills CLI and a full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules-ar --yes
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules-ar --yes
 ```
 
 </div>
 
-يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. أرشيف الإصدار `v1.1.1` مرجع تاريخي اختياري وليس مصدرًا ثابتًا؛ فقد يتحرك الوسم. يسبق هذا الأرشيف ضمانات المعاينة قبل الكتابة، فلا تستخدم مثبّته لتبنّي القواعد الحالية. إذا نزّلته للفحص، فتحقّق من SHA-256 لأرشيف الإنجليزية:
+يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. يمكنك أيضًا تنزيل أرشيف الإصدار `v1.3.0` (النسخة الإنجليزية) والتحقّق من بصمة SHA-256 الخاصة به (المطابقة لملف `SHA256SUMS` في الإصدار، حيث تتوفر أيضًا النسخة العربية `engineering-rules-ar-1.3.0.zip`):
 
 <div dir="ltr">
 
 ```bash
-curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
-printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
+curl -fL -o engineering-rules-1.3.0.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.3.0/engineering-rules-1.3.0.zip
+printf '%s  %s\n' 'cbb2d88f9152cca41a02eb38df9e01806588ba0951a20bf2f5157471f6e7183a' 'engineering-rules-1.3.0.zip' | sha256sum -c -
 ```
 
 </div>
