@@ -5,8 +5,10 @@
 #
 #   bash install.sh --target <repo dir> [options]
 #
-#   --profile lite|standard|strict   how strict the gates are      (default: standard)
-#   --preset solo|startup|enterprise audience preset mapped to an existing profile
+#   --profile lite|standard|strict|auto  how strict the gates are (default: standard)
+#                                    auto: lite without a supported stack, standard otherwise
+#                                    strict is never inferred; previews by default until --yes
+#   --preset solo|startup|enterprise audience preset mapped to lite|standard|strict
 #   --stack auto|none|<a,b,c>        stacks to set up CI for       (default: auto)
 #                                    node nextjs react-native dotnet php flutter
 #                                    python java go rust ruby
@@ -21,7 +23,8 @@
 #   --update                         refresh the scripts and workflows installed earlier
 #                                    (never touches AGENTS.md, docs or configs; a file you
 #                                    edited is kept and the new version is written as .new)
-#   --force                          overwrite existing files
+#   --yes                            apply the exact file operations shown by the default preview
+#   --force                          replace existing files; writes require --yes (preview with --dry-run)
 #   --dry-run                        print what would happen, change nothing
 set -euo pipefail
 
@@ -38,7 +41,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 skill="$(cd "${here}/.." && pwd)"
 target="" profile="standard" preset="" stack="auto" layout="single" agents="all" update=0
 profile_explicit=0 preset_explicit=0
-org="" project="" owner="" force=0 dry=0 stack_configs=0
+org="" project="" owner="" force=0 dry=0 yes=0 stack_configs=0 profile_reason=""
 
 while (($#)); do
   case "$1" in
@@ -52,6 +55,7 @@ while (($#)); do
     --project) project="${2:?}"; shift 2 ;;
     --owner) owner="${2:?}"; shift 2 ;;
     --stack-configs) stack_configs=1; shift ;;
+    --yes) yes=1; shift ;;
     --force) force=1; shift ;;
     --update) update=1; shift ;;
     --dry-run) dry=1; shift ;;
@@ -75,11 +79,19 @@ fi
 
 [[ -n "$target" ]] || { echo "--target is required (see --help)" >&2; exit 2; }
 [[ -d "$target" ]] || { echo "not a directory: ${target}" >&2; exit 2; }
-[[ -f "${skill}/scripts/profiles/${profile}.env" ]] || { echo "unknown profile: ${profile} (lite, standard, strict)" >&2; exit 2; }
+case "$profile" in lite|standard|strict|auto) ;; *) echo "unknown profile: ${profile} (lite, standard, strict, auto)" >&2; exit 2 ;; esac
+if [[ "$profile" != "auto" && ! -f "${skill}/scripts/profiles/${profile}.env" ]]; then
+  echo "profile file is missing: ${profile}" >&2
+  exit 2
+fi
+[[ "$update" != "1" || "$profile" != "auto" ]] || { echo "--profile auto is only available for a fresh install, not --update" >&2; exit 2; }
 [[ "$layout" == "single" || "$layout" == "member" ]] || { echo "--layout must be single or member" >&2; exit 2; }
+if ((force && !yes && !dry)); then echo "--force writes require --yes; preview replacements with --force --dry-run." >&2; exit 2; fi
+preview=0
+if ((!yes)); then dry=1; preview=1; elif ((dry)); then preview=1; fi
 target="$(cd "$target" && pwd -P)"
 
-created=() skipped=() installed_files=()
+created=() skipped=() installed_files=() planned_actions=()
 version="$(cat "${skill}/VERSION" 2>/dev/null || echo unknown)"
 manifest_rel=".github/engineering-rules.manifest"
 
@@ -107,7 +119,7 @@ managed_pairs() {
   for f in ensure-tool ensure-npm-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
     printf '%s\t%s\n' "${skill}/scripts/${f}.sh" ".github/scripts/${f}.sh"
   done
-  for f in policy-gates feature-flag-expiry assert-sha256-lock; do
+  for f in policy-gates feature-flag-expiry assert-sha256-lock markdown-sanitize; do
     printf '%s\t%s\n' "${skill}/scripts/${f}.mjs" ".github/scripts/${f}.mjs"
   done
   for f in docs-check.sh docs-check.mjs pr-size-check.sh pr-size-exclude.txt; do
@@ -180,6 +192,7 @@ if [[ "$update" == "1" ]]; then
   }
   trap cleanup_update EXIT
   managed_pairs >"$plan"
+  planned_actions=()
   # Refuse to overwrite a previously saved .new file when this update would need
   # to save a different version of a user-edited managed file.
   while IFS=$'\t' read -r src rel; do
@@ -196,6 +209,26 @@ if [[ "$update" == "1" ]]; then
       fi
     fi
   done <"$plan"
+  while IFS=$'\t' read -r src rel; do
+    dest="${target}/${rel}"
+    if [[ ! -e "$dest" ]]; then
+      planned_actions+=("create ${rel}")
+      continue
+    fi
+    new_hash="$(sha_of "$src")"
+    rec="$(awk -v p="$rel" '$2 == p { print $1 }' "$mpath")"
+    cur="$(sha_of "$dest")"
+    if [[ "$cur" == "$new_hash" ]]; then
+      continue
+    elif [[ -n "$rec" && "$cur" == "$rec" ]]; then
+      planned_actions+=("update ${rel}")
+    elif [[ ! -e "${dest}.new" ]]; then
+      planned_actions+=("create ${rel}.new (conflict copy; original kept)")
+    fi
+  done <"$plan"
+  planned_actions+=("update ${manifest_rel}")
+  echo "planned file operations:"
+  printf '    %s\n' "${planned_actions[@]}"
   snapshot_path() {
     local rel="$1" full="${target}/$1"
     grep -Fxq -- "$rel" "$backup_paths" && return 0
@@ -249,6 +282,7 @@ if [[ "$update" == "1" ]]; then
     echo "  note      .github/tool-pins.env differs from this version's pins: compare them and update the versions and checksums you want"
   fi
   echo "updated ${updated}, added ${added}, unchanged ${same}, conflicts ${conflicts} (skill version ${version})"
+  if ((preview)); then echo "Preview only: no files were changed. Re-run the same command with --yes to apply this plan."; fi
   exit 0
 fi
 
@@ -260,6 +294,7 @@ put() {
     skipped+=("$rel")
     return 0
   fi
+  if [[ -e "$dest" ]]; then planned_actions+=("replace $rel"); else planned_actions+=("create $rel"); fi
   if ((dry)); then
     created+=("$rel (dry run)")
     return 0
@@ -284,7 +319,16 @@ put_dir() {
 # --- stacks --------------------------------------------------------------------------
 engines=()
 if [[ "$stack" == "auto" ]]; then
-  detected="$(bash "${skill}/scripts/stack-gates.sh" --root "$target" --list 2>/dev/null || true)"
+  if [[ "$profile" == "auto" ]]; then
+    if detected="$(bash "${skill}/scripts/stack-gates.sh" --root "$target" --list 2>&1)"; then detection_rc=0; else detection_rc=$?; fi
+    case "$detection_rc" in
+      0) ;;
+      3) detected="" ;; # no supported stack is a valid lite-profile signal
+      *) echo "automatic profile selection failed: stack detection exited ${detection_rc}" >&2; printf '%s\n' "$detected" >&2; exit 1 ;;
+    esac
+  else
+    detected="$(bash "${skill}/scripts/stack-gates.sh" --root "$target" --list 2>/dev/null || true)"
+  fi
   # map detected engines to templates; framework hints decide next / react native
   while read -r eng dir; do
     [[ -n "${eng:-}" ]] || continue
@@ -304,16 +348,26 @@ fi
 # unique
 _uniq=()
 while IFS= read -r _e; do _uniq+=("$_e"); done < <(printf '%s\n' "${engines[@]:-}" | grep -v '^$' | sort -u)
-engines=("${_uniq[@]:-}")
+if ((${#_uniq[@]})); then engines=("${_uniq[@]}"); else engines=(); fi
 for e in "${engines[@]:-}"; do
   [[ -z "$e" || -d "${skill}/templates/stacks/${e}" ]] || { echo "unknown stack: ${e}" >&2; exit 2; }
 done
+if [[ "$profile" == "auto" ]]; then
+  if ((${#engines[@]} == 0)); then
+    profile="lite"
+    profile_reason="lite: no supported stack detected or selected"
+  else
+    profile="standard"
+    profile_reason="standard: detected or selected stack(s): ${engines[*]}"
+  fi
+  echo "smart profile selected: ${profile_reason}"
+fi
 
 # --- scripts ---------------------------------------------------------------------------
 for f in ensure-tool ensure-npm-tool install-release-tool gitleaks-scan renovate-config-check local-proof stack-gates doctor load-env; do
   put "${skill}/scripts/${f}.sh" ".github/scripts/${f}.sh"
 done
-for f in policy-gates feature-flag-expiry; do put "${skill}/scripts/${f}.mjs" ".github/scripts/${f}.mjs"; done
+for f in policy-gates feature-flag-expiry markdown-sanitize; do put "${skill}/scripts/${f}.mjs" ".github/scripts/${f}.mjs"; done
 put "${skill}/scripts/assert-sha256-lock.mjs" ".github/scripts/assert-sha256-lock.mjs"
 for f in docs-check.sh docs-check.mjs pr-size-check.sh pr-size-exclude.txt; do put "${skill}/templates/${f}" ".github/scripts/${f}"; done
 put_dir "${skill}/scripts/stacks" ".github/scripts/stacks"
@@ -326,8 +380,10 @@ profile_dest="${target}/${profile_rel}"
 if [[ -e "$profile_dest" && "$force" -ne 1 ]]; then
   skipped+=(".github/engineering-rules.env")
 elif ((dry)); then
+  if [[ -e "$profile_dest" ]]; then planned_actions+=("replace .github/engineering-rules.env"); else planned_actions+=("create .github/engineering-rules.env"); fi
   created+=(".github/engineering-rules.env (dry run)")
 else
+  if [[ -e "$profile_dest" ]]; then planned_actions+=("replace .github/engineering-rules.env"); else planned_actions+=("create .github/engineering-rules.env"); fi
   mkdir -p "${target}/.github"
   cp "${skill}/scripts/profiles/${profile}.env" "$profile_dest"
   for e in "${engines[@]:-}"; do
@@ -365,8 +421,11 @@ put "${skill}/templates/markdownlint.jsonc" ".github/docs-check/.markdownlint.js
 put_dir "${skill}/templates/docs" "docs"
 ensure_safe_target_path "README.md"
 if [[ ! -e "${target}/README.md" ]] && ((! dry)); then
+  planned_actions+=("create README.md")
   printf '# %s\n\nSee [docs](docs/README.md).\n' "${project:-Project name}" >"${target}/README.md"
   created+=("README.md")
+elif [[ ! -e "${target}/README.md" ]] && ((dry)); then
+  planned_actions+=("create README.md")
 fi
 
 # --- assistant bridge files -------------------------------------------------------------
@@ -414,19 +473,24 @@ if ((! dry)); then
     done < <(managed_pairs)
   } >"$mpath"
 fi
+planned_actions+=("write ${manifest_rel}")
 
 # --- report -----------------------------------------------------------------------------------
 echo "engineering-rules installed into ${target}"
 echo "  profile: ${profile}   layout: ${layout}   stacks: ${engines[*]:-none}"
 if [[ -n "$preset" ]]; then echo "  preset: ${preset} (maps to ${profile})"; fi
+[[ -n "$profile_reason" ]] && echo "  smart profile: ${profile_reason}"
 echo "  created: ${#created[@]} files   kept (already existed): ${#skipped[@]}"
+echo "  planned file operations:"
+printf '    %s\n' "${planned_actions[@]}"
 ((${#skipped[@]})) && printf '    kept %s\n' "${skipped[@]}"
+if ((preview)); then echo "Preview only: no files were changed. Re-run the same command with --yes to apply this plan."; fi
 cat <<NEXT
 
 Next steps:
   1. Fill the placeholders:   grep -rn '<owner>\|<org>\|<project>' .github AGENTS.md renovate.json
   2. Check tool pins:         .github/tool-pins.env   (verify versions, update if newer ones exist)
-  3. Install the hook:        pre-commit install
+  3. Optional local hook:     pre-commit install (writes .git/hooks/pre-commit; remove with pre-commit uninstall)
   4. Check the setup:         bash .github/scripts/doctor.sh
   5. Prove the gates:         git add -A && git commit -m "chore: adopt engineering rules" && bash .github/scripts/local-proof.sh
 NEXT

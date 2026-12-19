@@ -274,21 +274,16 @@ verdict="$(awk -F'\t' -v require="$require" '
   }' "$STACK_RESULTS" 2>"${STACK_RESULTS}.rows")"
 
 failures="${verdict##*$'\n'}"
-missing="$(grep -c '^REQUIRED' <<<"$verdict" || true)"
 
+sanitizer="${here}/markdown-sanitize.mjs"
+if [[ ! -f "$sanitizer" ]] || ! command -v node >/dev/null 2>&1; then
+  echo "stack-gates: Markdown sanitizer or Node.js is unavailable; refusing to emit an unsafe report." >&2
+  exit 2
+fi
 {
-  echo "### Stack gates"
-  echo
-  echo "| Stack | Project | Gate | Result | Detail |"
-  echo "|---|---|---|---|---|"
-  awk -F'\t' '{ printf "| %s | `%s` | %s | %s | %s |\n", $1, $2, $3, ($4=="NOTRUN"?"NOT RUN":$4), $5 }' "${STACK_RESULTS}.rows"
-  echo
-  if ((missing > 0)); then
-    echo "Required gates that did not PASS (${require}):"
-    grep '^REQUIRED' <<<"$verdict" | awk -F'\t' '{ printf "- %s `%s`: %s (%s)\n", $2, $3, $4, $5 }'
-    echo
-  fi
-} | tee ${report:+"$report"}
+  cat "${STACK_RESULTS}.rows"
+  grep '^REQUIRED' <<<"$verdict" || true
+} | node "$sanitizer" stack-report "$require" | tee ${report:+"$report"}
 
 if ((json)); then
   node -e '
