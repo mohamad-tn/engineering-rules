@@ -3,7 +3,7 @@
 
 # البدء
 
-1. انسخ المستودع وثبّت خطافات (hooks) الجهاز: `pre-commit install`.
+1. اختياري: ثبّت الخطاف المحلي بالأمر `pre-commit install`، وأزله بالأمر `pre-commit uninstall`.
 2. اقرأ `AGENTS.md`. هو قصير.
 3. شغّل البوابات محليًا: `bash .github/scripts/local-proof.sh`.
 4. اختر مهمة، وافتح طلب دمج بحدود 400 سطر أو أقل، واملأ القالب.
