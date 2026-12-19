@@ -1,5 +1,8 @@
 name: engineering-rules
 description: "Run engineering-rules core and detected stack gates: required checks fail closed."
+branding:
+  icon: shield
+  color: blue
 inputs:
   profile:
     description: "Gate profile: lite, standard, or strict."
