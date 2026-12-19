@@ -9,6 +9,9 @@ lives:
 - **Domain**: only for location-based, multi-country or on-demand marketplace
   products. Detail is in [`domain-optional.md`](domain-optional.md). Never part of the default path.
 
+For each rule's reason and good/bad examples, see [`rule-examples.md`](rule-examples.md).
+Optional domain rules include their examples in `domain-optional.md`.
+
 **Status.** *Enforced*: a script fails the pull request. *Implemented*: the tool
 exists but is not wired as a required check until you do it. *Review*: a reviewer
 checks it. *Ops*: a runbook or a schedule. *Planned*: not enforced yet; never present
