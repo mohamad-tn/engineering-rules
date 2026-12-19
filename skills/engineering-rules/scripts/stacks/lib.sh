@@ -25,7 +25,15 @@ in_list() {
   [[ ",${list}," == *",${needle},"* ]]
 }
 
-_record() { printf '%s\t%s\t%s\t%s\t%s\n' "$STACK_CUR_ENGINE" "$STACK_CUR_DIR" "$1" "$2" "$3" >>"$STACK_RESULTS"; }
+_record_field() { LC_ALL=C tr '\r\n\t' '   ' | LC_ALL=C tr -d '\000-\037\177' | cut -c1-512; }
+_record() {
+  printf '%s\t%s\t%s\t%s\t%s\n' \
+    "$(printf '%s' "$STACK_CUR_ENGINE" | _record_field)" \
+    "$(printf '%s' "$STACK_CUR_DIR" | _record_field)" \
+    "$(printf '%s' "$1" | _record_field)" \
+    "$(printf '%s' "$2" | _record_field)" \
+    "$(printf '%s' "$3" | _record_field)" >>"$STACK_RESULTS"
+}
 
 # STACK_QUIET=1 prints only failures and gates that could not run (less noise for agents).
 _say() {

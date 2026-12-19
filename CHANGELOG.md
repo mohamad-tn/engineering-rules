@@ -6,6 +6,26 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Release plan
+
+- The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. Keep the tag unchanged. The next planned release is `v1.2.1`; carry forward the changes recorded under `[1.2.0]`.
+
+### Changed
+
+- Release verification now waits only for the required same-commit CI gates; optional experimental jobs can fail, remain in progress, or be cancelled without blocking release evidence. Required stack-gate SKIP detection remains enforced.
+- Documentation-only changes continue to run every required gate but skip optional experimental platform/toolchain jobs. CI reuses pinned npm and Python dependency caches; superseded PR runs continue to be cancelled.
+- Updated pinned GitHub Actions for Node, Flutter, Ruby, Go, and .NET CI (#1–#3, #12, #20, #36, #37), and synchronized markdownlint tooling to 0.24.2 (#16).
+
+### Fixed
+
+- CI installed hadolint and OpenTofu but never put them on `PATH`, so the Docker and Terraform fixtures were always skipped and the release evidence check refused every tag; they now run (#19).
+
+### Security
+
+- Added explicit untrusted-input guidance to both skills and bounded/escaped Markdown rendering for installer plans, gate reports and local proof output.
+- Made installer writes preview-first with explicit `--yes`, made `--force` require `--yes`, and documented manual uninstall and optional local-hook removal.
+- Pinned documented skill sources and CLI versions, added SHA-256 verification for the optional release archive, and clarified the risks of mutable marketplace and release-tag references.
+
 ### Added
 
 - CI parity checks now compare the English and Arabic skill file lists, declared rule IDs and skill versions.

@@ -22,8 +22,14 @@ and Windsurf. Exact coverage depends on the selected profile, stack, repository 
 which tools are installed.
 
 ```bash
+# Preview the exact file operations; this does not write files.
 bash skills/engineering-rules/scripts/install.sh --target ./my-project
+# After reviewing the preview, repeat with --yes to apply it.
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --yes
 ```
+
+Without `--yes`, the installer prints a file-by-file preview and changes nothing. Review it, then
+repeat the command with `--yes` to write files. It never uses `sudo`.
 
 It detects supported stacks (Node.js, Next.js, React, React Native, Vue, Angular, .NET, Laravel,
 Flutter, Python, Java, Go, Rust, Ruby, Swift, C/C++, Terraform and Docker) and installs a starter
@@ -191,9 +197,13 @@ advisories of its deliberately old Next.js version.
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
      --profile standard --org my-org --project my-project --owner my-handle
+# Review the listed file operations, then apply them explicitly.
+bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project \
+     --profile standard --org my-org --project my-project --owner my-handle --yes
 cd my-project
 bash .github/scripts/doctor.sh        # checks the setup, tells you what is left
 git add -A && git commit -m "chore: adopt engineering rules"
@@ -201,8 +211,10 @@ bash .github/scripts/local-proof.sh   # runs configured gates; disclose any NOT 
 ```
 
 Options: `--profile lite|standard|strict`, `--stack auto|none|node,go,...`,
-`--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`, `--force`.
-Nothing is overwritten unless you pass `--force`.
+`--layout single|member`, `--agents all|none|claude,cursor,...`, `--stack-configs`, `--dry-run`,
+`--yes`, and `--force`. The default is a no-write preview that lists files it would create and keeps
+existing files. To replace existing files, first preview with `--force --dry-run`, then apply with both
+`--force --yes`.
 
 Running the documentation gate requires Node.js 22 or newer and the Renovate configuration gate Node.js 24.22.3 or newer, plus npm.
 The first run installs the exact versions pinned in `.github/tool-pins.env` into a user cache (never into your repository); later runs reuse that cache.
@@ -214,15 +226,25 @@ Copy [`skills/engineering-rules`](skills/engineering-rules) into your assistant'
 then ask: *"Adopt the engineering rules in this repository."* The assistant reads
 [`SKILL.md`](skills/engineering-rules/SKILL.md), runs the installer, fills the placeholders and runs the proof.
 For tools that read `AGENTS.md` (Cursor, Codex, Copilot, Gemini and others) the installer also writes small bridge files.
-The repository is also a Claude Code plugin marketplace, and its `skills/` folder can be installed with the open `skills` CLI:
+Optional convenience integrations can install the skill, but the marketplace and release tag are moving references. Prefer the pinned CLI command below, which fixes both the CLI version and source commit. Treat plugin marketplace installation as an explicit choice and review the source first:
 
 ```bash
-# Claude Code plugin marketplace
+# Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
 /plugin install engineering-rules@engineering-rules
 
-# or, with the open "skills" CLI
-npx skills add mohamad-tn/engineering-rules --skill engineering-rules
+# or, with an exactly versioned skills CLI and a full source commit SHA
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@b57a77e19452e2c55b727676c7d23ccf6d8df761 --skill engineering-rules --yes
+```
+
+The full commit SHA pins the skill source. Do not substitute a branch or moving tag for it.
+The v1.1.1 release archive is an optional historical reference, not an immutable source; its tag
+can move. Its installer predates preview-first writes, so do not use it to adopt the current rules.
+If you download it for inspection, verify the English ZIP's SHA-256:
+
+```bash
+curl -fL -o engineering-rules-1.1.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.1.1/engineering-rules-1.1.1.zip
+printf '%s  %s\n' 'f0f02196d7153c2a1a9085250340d119c45981d297996efba1b24ed2bae1982c' 'engineering-rules-1.1.1.zip' | sha256sum -c -
 ```
 
 ### Option C: copy what you need
@@ -321,10 +343,21 @@ without weakening a gate. Token counts are estimates; Arabic uses roughly twice 
 New version of the skill? Refresh the scripts and workflows without losing your edits:
 
 ```bash
-bash skills/engineering-rules/scripts/install.sh --target ./my-project --update
+bash skills/engineering-rules/scripts/install.sh --target ./my-project --update --yes
 ```
 
-Files you changed are kept and the new version is written next to them as `.new`; an existing different `.new` file is never overwritten. If an update copy fails, the installer restores the managed files and manifest. Your `AGENTS.md`, docs and configs are never touched.
+Run `--update` without `--yes` first to preview each add, update or conflict. Files you changed
+are kept and the new version is written next to them as `.new`; an existing different `.new` file
+is never overwritten. If an update copy fails, the installer restores the managed files and
+manifest. Your `AGENTS.md`, docs and configs are never touched.
+
+## Removing an adoption
+
+If the adoption was committed, review the commit and revert that commit. If it was not committed,
+use the install preview and `git status` to identify only files the installer created, then remove
+those files individually. Do not remove files listed as kept or replace user-edited files. The
+installer has no automatic uninstall mode. If you separately installed the optional hook, remove it
+with `pre-commit uninstall`.
 
 ## How it compares
 

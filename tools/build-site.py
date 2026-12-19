@@ -39,7 +39,7 @@ T = {
             ("Docs that lie", "Code changes, documentation and changelog do not."),
             ("Unreproducible builds", "No lockfile, beta dependencies, builds that differ between machines."),
             ("Green that means nothing", "Skipped tests and gates that quietly did not run.")],
-  how_h="How it works", how=[("Install", "Detects your stack and never overwrites a file.", "bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project"),
+  how_h="How it works", how=[("Install", "Preview the file operations; review them and rerun with --yes to write.", "bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project"),
             ("Work in small tasks", "About one pull request per task, around 400 changed lines.", None),
             ("Prove it", "Runs configured checks and prints a proof block; missing or skipped checks are reported, not counted as passes.", "bash .github/scripts/local-proof.sh"),
             ("A human merges", "Assistants never merge. A gate that did not run is never a pass.", None)],
@@ -75,7 +75,7 @@ T = {
             ("وثائق كاذبة", "يتغير الكود ولا تتغير الوثائق ولا سجل التغييرات."),
             ("بناء لا يمكن إعادة إنتاجه", "لا ملف قفل، واعتمادات تجريبية، وبنيات تختلف بين الأجهزة."),
             ("أخضر بلا معنى", "اختبارات متخطاة وبوابات لم تعمل بصمت.")],
-  how_h="كيف يعمل", how=[("ثبّت", "يكتشف تقنيتك ولا يكتب فوق أي ملف.", "bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project"),
+  how_h="كيف يعمل", how=[("ثبّت", "اعرض عمليات الملفات، وراجعها، ثم أعد التشغيل مع --yes للكتابة.", "bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project"),
             ("اعمل بمهام صغيرة", "طلب دمج واحد تقريبًا لكل مهمة، بحدود 400 سطر معدّل.", None),
             ("أثبت", "يشغّل الفحوص المهيأة ويطبع كتلة نتائج؛ ويعرض الفحوص التي لم تعمل بدل احتسابها نجاحًا.", "bash .github/scripts/local-proof.sh"),
             ("الإنسان يدمج", "المساعدون لا يدمجون أبدًا. والبوابة التي لم تعمل ليست نجاحًا.", None)],
@@ -193,8 +193,11 @@ def page(lang):
 <p><a class="btn primary" href="{REPO}">{e(t['cta'])}</a><a class="btn" href="{REPO}/blob/main/{'README.ar.md' if lang == 'ar' else 'README.md'}">{e(t['cta2'])}</a></p>
 <h2>{e(t['install_label'])}</h2>
 <pre><code>git clone {REPO}.git engineering-rules
+git -C engineering-rules checkout b57a77e19452e2c55b727676c7d23ccf6d8df761
 # Run from a parent directory with an existing Git checkout named my-project.
 {e(install)}
+# Review the listed file operations, then apply them explicitly.
+{e(install + ' --yes')}
 cd my-project
 bash .github/scripts/doctor.sh
 # After committing the adoption and fetching the base branch:
