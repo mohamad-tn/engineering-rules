@@ -242,7 +242,7 @@ docs-check: CHANGELOG.md has no entry and the pull-request title type "feat" is 
 
 ```bash
 git clone https://github.com/mohamad-tn/engineering-rules.git
-git -C engineering-rules checkout 2c6e4e2442b23f53651fd379953fb4cfb331149b
+git -C engineering-rules checkout 037690ceef830aeedc31d8d1a4c275e616c4f157
 # Run this from a parent directory where ./my-project is an existing Git checkout.
 bash engineering-rules/skills/engineering-rules-ar/scripts/install.sh --target ./my-project \
      --profile auto --org my-org --project my-project --owner my-handle
@@ -276,7 +276,7 @@ npx skills add mohamad-tn/engineering-rules
 npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
 
 # Recommended: exact skills CLI version and full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd379953fb4cfb331149b --skill engineering-rules-ar --yes
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@037690ceef830aeedc31d8d1a4c275e616c4f157 --skill engineering-rules-ar --yes
 
 # Optional: Claude Code plugin marketplace (tracks the repository's current marketplace content)
 /plugin marketplace add mohamad-tn/engineering-rules
@@ -287,13 +287,13 @@ npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@2c6e4e2442b23f53651fd37
 
 مرّر `--skill engineering-rules-ar` للنسخة العربية أو `--skill engineering-rules` للنسخة الإنجليزية.
 
-يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. يمكنك أيضًا تنزيل أرشيف الإصدار `v1.3.0` (النسخة الإنجليزية) والتحقّق من بصمة SHA-256 الخاصة به (المطابقة لملف `SHA256SUMS` في الإصدار، حيث تتوفر أيضًا النسخة العربية `engineering-rules-ar-1.3.0.zip`):
+يثبّت commit SHA الكامل مصدر المهارة. لا تستبدله بفرع أو وسم متحرك. يمكنك أيضًا تنزيل أرشيف الإصدار `v1.3.1` (النسخة الإنجليزية) والتحقّق من بصمة SHA-256 الخاصة به (المطابقة لملف `SHA256SUMS` في الإصدار، حيث تتوفر أيضًا النسخة العربية `engineering-rules-ar-1.3.1.zip`):
 
 <div dir="ltr">
 
 ```bash
-curl -fL -o engineering-rules-1.3.0.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.3.0/engineering-rules-1.3.0.zip
-printf '%s  %s\n' 'cbb2d88f9152cca41a02eb38df9e01806588ba0951a20bf2f5157471f6e7183a' 'engineering-rules-1.3.0.zip' | sha256sum -c -
+curl -fL -o engineering-rules-1.3.1.zip https://github.com/mohamad-tn/engineering-rules/releases/download/v1.3.1/engineering-rules-1.3.1.zip
+printf '%s  %s\n' '9ba32bd267ce8877bfc550cf85862ffad633f27d2e40d0b51f65e067736a0bd1' 'engineering-rules-1.3.1.zip' | sha256sum -c -
 ```
 
 </div>
