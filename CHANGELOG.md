@@ -6,9 +6,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-### Release plan
+## [1.3.0] - 2026-12-19
 
-- The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. Keep the tag unchanged. The next planned release is `v1.2.1`; carry forward the changes recorded under `[1.2.0]`.
+### Release note
+
+- The `v1.2.0` tag points to `10526a2`, but no GitHub Release was published. The `v1.2.0` tag remains unchanged; this `v1.3.0` release carries forward the changes recorded under `[1.2.0]`.
 
 ### Changed
 

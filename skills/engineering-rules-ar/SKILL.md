@@ -4,7 +4,7 @@ description: قواعد هندسة وبوابات لطلبات الدمج (Pull 
 license: MIT
 compatibility: تحتاج git وbash؛ وNode 22 أو أحدث لسكربتات البوابات (وNode 24.22.3 أو أحدث لفحص إعداد Renovate)؛ وjq للوسوم في بوابة الحجم. قوالب GitHub Actions اختيارية؛ وكل بوابة تعمل محليًا أيضًا.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   language: ar
   scope: universal core with optional stack and domain adapters
 ---
