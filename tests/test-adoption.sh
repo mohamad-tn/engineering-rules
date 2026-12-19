@@ -17,7 +17,7 @@ cp -a "${FIXTURES}/go/good/." "$repo/"
 printf '\nnode_modules/\n' >>"$repo/.gitignore"
 git -C "$repo" init -q -b master
 commit "$repo" "legacy state"
-bash "$INSTALL" --target "$repo" --stack go --profile standard --org acme --project shop >/dev/null 2>&1
+bash "$INSTALL" --target "$repo" --stack go --profile standard --org acme --project shop --yes >/dev/null 2>&1
 git -C "$repo" update-ref refs/remotes/origin/master HEAD
 commit "$repo" "chore: adopt engineering rules"
 git -C "$repo" update-ref refs/remotes/origin/master HEAD
@@ -66,7 +66,7 @@ printf 'API=x\n' >"$sec/.env"
 git -C "$sec" init -q -b main
 commit "$sec" "oops: committed a .env"
 git -C "$sec" rm -q --cached .env && rm "$sec/.env" && commit "$sec" "remove .env"
-bash "$INSTALL" --target "$sec" --stack none >/dev/null 2>&1
+bash "$INSTALL" --target "$sec" --stack none --yes >/dev/null 2>&1
 commit "$sec" "chore: adopt engineering rules"
 adopt="$(git -C "$sec" rev-parse HEAD)"
 scan_out="$(cd "$sec" && bash .github/scripts/gitleaks-scan.sh .gitleaks.toml 2>&1)"; scan_rc=$?
@@ -107,6 +107,33 @@ if [[ "$detect_rc" == 3 ]] && grep -q "no supported stack found" <<<"$detected";
 rm -rf "$tooling_repo"
 
 echo "== machine-readable output for agents"
+sanitizer="${SKILL}/scripts/markdown-sanitize.mjs"
+hostile_field="$(printf 'bad | `value` <script> %0900d' 0)"
+safe_report="$(printf 'node\t.\ttest\tFAIL\t%s\n' "$hostile_field" | node "$sanitizer" stack-report 'test|`')"
+if [[ "$safe_report" == *'&#124;'* && "$safe_report" == *'&#96;'* && "$safe_report" == *'&lt;script&gt;'* \
+  && "$safe_report" != *"$hostile_field"* && ${#safe_report} -lt 9000 ]]; then
+  ok "stack report escapes Markdown injection and caps untrusted fields"
+else
+  bad "stack report did not escape or cap hostile fields"; printf '%s\n' "$safe_report" | head -n 8 >&2
+fi
+large_report="$(for _ in {1..100}; do printf 'node\t.\ttest\tFAIL\t%s\n' "$(printf 'x%.0s' {1..512})"; done | node "$sanitizer" stack-report test)"
+if [[ ${#large_report} -le 20020 && "$large_report" == *'[truncated]'* ]]; then
+  ok "complete stack reports have a hard output cap"
+else
+  bad "complete stack report exceeded its output cap"
+fi
+hostile_block="$(printf '```\n# injected heading\n%s\n' "$(printf 'x%.0s' {1..9000})" | node "$sanitizer" block)"
+if [[ "$hostile_block" != *'```'* && ${#hostile_block} -le 8100 ]]; then
+  ok "tool-output blocks neutralize fences and cap rendered output"
+else
+  bad "tool-output block was not safely bounded"
+fi
+multiline_block="$(seq 1 50 | sed 's/^/line/' | node "$sanitizer" block)"
+if [[ "$multiline_block" == *$'\n'* && "$multiline_block" == *"line12"* && "$multiline_block" != *"line11"* ]]; then
+  ok "tool-output blocks preserve line breaks and retain only the last 40 lines"
+else
+  bad "tool-output block did not preserve its bounded line structure"
+fi
 dir="$(fixture_copy node/bad)"
 json="$(STACK_ONLY=lint,test STACK_CMD_LINT=true STACK_CMD_TEST=false STACK_REQUIRE=test bash "${SKILL}/scripts/stack-gates.sh" --root "$dir" --json 2>/dev/null)"; json_rc=$?
 if [[ "$json_rc" == 1 ]] && node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8")); const p=j.projects.find(p=>p.engine==="node" && p.dir==="."); process.exit(j.ok===false && j.failed.some(g=>g.engine==="node" && g.dir==="." && g.gate==="test") && p && p.gates.some(g=>g.gate==="test" && g.status==="FAIL") && p.gates.some(g=>g.gate==="lint" && g.status==="PASS") ? 0 : 1)' <<<"$json"; then ok "stack-gates --json identifies the failed test and passing lint"; else bad "stack-gates --json"; echo "$json" | head -n 12 >&2; fi

@@ -1,0 +1,29 @@
+# Optional opt-in workflow. Copy only after adding a valid Code Atlas boundaries config.
+# It is not installed by the Engineering Rules installer or run by project-gates.yml.
+# The pinned action writes a job summary and comments on same-repository PRs.
+name: code-atlas-boundaries
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: code-atlas-boundaries-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  boundaries:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: mohamad-tn/code-atlas@f45583c80f36aea57430122181ae9c72faf8b116 # v1.8.0
+        with:
+          check_boundaries: true
