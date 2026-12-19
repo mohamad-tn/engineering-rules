@@ -31,6 +31,7 @@ def check(name, condition, detail=""):
 
 action_text = ACTION_FILE.read_text(encoding="utf-8")
 action = yaml.safe_load(action_text)
+check("action has Marketplace branding", action.get("branding") == {"icon": "shield", "color": "blue"}, str(action.get("branding")))
 inputs = action.get("inputs", {})
 expected_inputs = {"profile", "base-sha", "pr-title", "pr-labels-json"}
 check("action metadata declares the documented inputs", set(inputs) == expected_inputs)
