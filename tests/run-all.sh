@@ -33,6 +33,7 @@ run() {
   "$@" || failed=1
 }
 run core bash "${repo}/skills/engineering-rules/scripts/selftest.sh"
+run core python3 "${here}/test-code-atlas-template.py"
 run stacks bash "${here}/test-stacks.sh"
 run stacks python3 "${here}/test-quality.py"
 run stacks python3 "${here}/test-proof-quality.py"
@@ -44,6 +45,7 @@ run parity bash "${here}/test-parity.sh"
 run core python3 "${here}/test-accessibility.py"
 run context bash "${here}/test-context.sh"
 run static bash "${here}/test-static.sh"
+run static python3 "${here}/test-rule-examples.py"
 echo
 if ((failed)); then echo "TESTS FAILED"; exit 1; fi
 echo "ALL TESTS PASSED"

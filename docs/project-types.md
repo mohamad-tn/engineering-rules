@@ -16,6 +16,16 @@ The rules are about delivery, not about what you build. Pick the row closest to 
 | Infrastructure as code, container images | `standard` | Terraform and OpenTofu, Docker | `tflint`, `trivy`, hadolint rules |
 | A monorepo of several of the above | per project | all detected | one `AGENTS.md` for the whole repository |
 
+## Choose a profile
+
+| Profile | Good fit | Required stack gates | Other defaults |
+|---|---|---|---|
+| `lite` | Solo work, prototypes, small internal tools | `deps`, `test` | `WARN_LINES=600`, `FAIL_LINES=1200`; critical audit threshold; required-only docs map |
+| `standard` | Most team projects; installer default | `deps`, `test`, `build` | `WARN_LINES=400`, `FAIL_LINES=800`; high audit threshold; docs map enabled |
+| `strict` | Public libraries, regulated or security-sensitive projects | `deps`, `test`, `build`, plus strict-mode stack gates | `WARN_LINES=300`, `FAIL_LINES=600`; moderate audit threshold; lint all Markdown |
+
+Choose `standard` when unsure. A stricter profile increases required checks and review effort; it does not replace project-specific tests, human review, or branch protection. Requirements vary by stack and available tools. A required check that cannot run must remain visible as `NOT RUN`, `SKIP`, or `WARN` rather than be called a pass.
+
 ## What does not depend on your idea
 
 Small pull requests, secrets out of git, configuration as data, docs with code, expiring feature flags,

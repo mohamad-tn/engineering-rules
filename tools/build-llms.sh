@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds llms-full.txt: the essential content in ONE plain file (rules, skill entry, rule index, stack list)
+# Builds llms-full.txt: essential content in ONE plain file (rules, skill entry, proof reference, stack list)
 # for agents and answer engines that fetch a single URL. llms.txt is the hand-written index.
 #   bash tools/build-llms.sh            # write llms-full.txt
 #   bash tools/build-llms.sh --check    # exit 1 if llms-full.txt is out of date
@@ -16,7 +16,7 @@ out="$(mktemp)"
   echo "# engineering-rules (full text for agents)"
   echo
   echo "Source: https://github.com/${owner}/${repo}"
-  for f in "${s}/SKILL.md" "${s}/templates/AGENTS.md" "${s}/references/rules-index.md" "${s}/references/stacks/README.md" "${s}/references/fixing-failures.md"; do
+  for f in "${s}/SKILL.md" "${s}/templates/AGENTS.md" "${s}/references/rules-index.md" "${s}/references/stacks/README.md" "${s}/references/fixing-failures.md" "${s}/references/local-proof.md"; do
     echo
     echo "---"
     echo "## FILE: ${f#"${root}"/}"
