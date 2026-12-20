@@ -13,8 +13,8 @@ One source of truth for CI: the workflow files. Every level runs the same comman
 |---|---|---|---|
 | 0 | normal | hosted runners | after required checks pass |
 | 1 | hosted minutes are out, or hosted runners are down | self-hosted runner: set the repository variable `CI_RUNNER` (for example `["self-hosted","linux","x64"]`); jobs already use `runs-on: ${{ fromJSON(vars.CI_RUNNER \|\| '"ubuntu-24.04"') }}`, so no code change | after required checks pass |
-| 2 | the forge is up but Actions is down | replay the workflow files with `scripts/ci-local.sh run <repo> --pr <n> --post` (act, host mode); it posts `ci-local/*` statuses | only with every `ci-local/*` job green; rerun hosted CI when it returns |
-| 3 | the forge itself is unreachable | `scripts/ci-local.sh run <repo>` offline, or `scripts/local-proof.sh`; review by local diff | nothing is merged; evidence is advisory because steps that call the forge cannot run offline |
+| 2 | the forge is up but Actions is down | replay the workflow files with `scripts/ci-local.sh run <repo> --trust-repo --pr <n> --post` (act, host mode); it posts `ci-local/*` statuses | only with every `ci-local/*` job green; rerun hosted CI when it returns |
+| 3 | the forge itself is unreachable | `scripts/ci-local.sh run <repo> --trust-repo` offline, or `scripts/local-proof.sh`; review by local diff | nothing is merged; evidence is advisory because steps that call the forge cannot run offline |
 
 At every level: review and gates never relax, assistants never merge, and the level
 change is written in `docs/status.md` the same day. Switch back to level 0 as soon as

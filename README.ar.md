@@ -334,7 +334,7 @@ printf '%s  %s\n' '9ba32bd267ce8877bfc550cf85862ffad633f27d2e40d0b51f65e067736a0
 **الأنماط (Profiles)**: اختر `lite` أو `standard` أو `strict` وفق البوابات المطلوبة وحجم المراجعة (أو `auto` لمعاينة اختيار `lite` دون تقنية مدعومة أو `standard` معها؛ ولا يستنتج `strict` أبدًا)؛ انظر [اختيار نمط](#اختر-نمطًا).
 
 **وأيضًا**: قالب ملف القواعد، وقالب طلب الدمج، وCODEOWNERS، وخطاف pre-commit، وإعداد Renovate مشترك، وقوالب سجلات القرارات (ADR) والأدلة التشغيلية، وقائمة بوابة المرحلة، وخطة استمرارية التسليم (ماذا تفعل عند تعطل الـ CI)، وملفات ربط لمساعدي الذكاء الاصطناعي، و[ملحق مجال](skills/engineering-rules-ar/references/domain-optional.md) اختياري لمنتجات الموقع الجغرافي والعمل في أكثر من دولة والأسواق.
-واطلع أيضًا على [سبب كل قاعدة مع مثال صحيح وآخر غير صحيح](skills/engineering-rules-ar/references/rule-examples.md). ويمكن [لرفيق Code Atlas المثبّت على commit محدد](skills/engineering-rules-ar/references/code-atlas-boundaries.md) فحص مخالفات حدود المعمارية المكتشفة عبر workflow اختياري؛ ولا يُثبّت افتراضيًا.
+واطلع أيضًا على [سبب كل قاعدة مع مثال صحيح وآخر غير صحيح](skills/engineering-rules-ar/references/rule-examples.md). ويمكن [لرفيق Code Atlas الاختياري](skills/engineering-rules-ar/references/code-atlas-boundaries.md) فحص مخالفات حدود المعمارية المكتشفة عبر workflow اختياري؛ ولا يُثبّت افتراضيًا.
 
 ## يعمل مع أي فكرة، وليس مع نوع واحد من المنتجات
 

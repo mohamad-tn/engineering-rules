@@ -4,17 +4,23 @@
 # the CI commands: nektos/act runs them in host mode (no containers). Nothing
 # here re-implements a gate.
 #
-#   bash ci-local.sh run   <repo dir> [--pr <number>] [--post] [--label <name>]...
+#   bash ci-local.sh run   <repo dir> --trust-repo [--pr <number>] [--post] [--label <name>]...
 #   bash ci-local.sh event <repo dir> [--pr <number>] [--label <name>]...
 #   bash ci-local.sh results <act log>
 #
 # run      Runs the pull_request workflows for the committed HEAD of a clean
 #          worktree and stores evidence in $CI_EVIDENCE_DIR/<repo>/<sha>-<time>/.
-#   --pr   Level 2 (forge API reachable): the event is the real PR payload
-#          (needs `gh`); HEAD must be the PR head. No host token is passed to act.
-# Security: workflows execute arbitrary code on this host. Use only for trusted
-# repositories, preferably in a disposable/isolated environment.
-#   --post Posts one `ci-local/<workflow>/<job>` commit status per job (needs --pr).
+#   --trust-repo  Required opt-in acknowledgement for `run`. Workflows execute
+#          repository-controlled code on this host without container sandboxing;
+#          pass --trust-repo only for trusted repositories in an isolated or
+#          disposable environment. `act` runs under `env -i` with a minimal
+#          allowlist (no ambient host credentials or secret files are passed).
+#   --pr   Level 2 (forge API reachable): builds a minimal PR event payload
+#          (needs `gh`); HEAD must be the PR head. Outsider-authored free text
+#          (title, body, user bio) is omitted from the event payload.
+#   --post Opt-in write action: posts one `ci-local/<workflow>/<job>` commit
+#          status per job via `gh` (needs --pr and --trust-repo). Only use when
+#          explicitly requested by the user or maintainer.
 #          Without --pr the event is built offline from origin/<default>...HEAD
 #          (level 3, forge unreachable): evidence only. Steps that call the
 #          forge fail offline, so level-3 results are advisory.
@@ -26,7 +32,7 @@
 #      ["self-hosted","linux","x64"]), CI_LOCAL_DEFAULT_BRANCH (main),
 #      CI_EVIDENCE_DIR (~/ci-evidence), ACT_VERSION + ACT_SHA256 (only needed
 #      when `act` is not on PATH), CI_LOCAL_EXTRA_ENV (space-separated NAME=value
-#      pairs passed to the jobs).
+#      pairs explicitly passed to the jobs).
 # Needs: git, jq, act (or the pin above). Needs `gh` for --pr / --post.
 set -euo pipefail
 
@@ -97,18 +103,28 @@ event_json() {
     payload="$(gh api "repos/${slug}/pulls/${pr}")"
     [[ "$(jq -r .head.sha <<<"$payload")" == "$head" ]] ||
       die "HEAD ${head} is not the head of PR #${pr}; check out the PR head first"
-    jq -n --argjson pr "$payload" --argjson repository "$repository" \
-      '{action: "synchronize", number: $pr.number, pull_request: $pr, repository: $repository}'
+    # Omit outsider-authored free text (title, body, user profile) from the event payload.
+    jq -n --argjson pr "$payload" --argjson repository "$repository" '{
+      action: "synchronize",
+      number: $pr.number,
+      repository: $repository,
+      pull_request: {
+        number: $pr.number,
+        draft: ($pr.draft // false),
+        labels: (($pr.labels // []) | map({name: .name})),
+        head: {sha: $pr.head.sha, ref: $pr.head.ref},
+        base: {sha: $pr.base.sha, ref: $pr.base.ref}
+      }
+    }'
     return
   fi
-  local base branch title
+  local base branch
   base="$(git -C "$dir" merge-base "origin/${DEFAULT_BRANCH}" HEAD)"
   branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD)"
-  title="$(git -C "$dir" log -1 --format=%s)"
-  jq -n --arg head "$head" --arg base "$base" --arg branch "$branch" --arg title "$title" \
+  jq -n --arg head "$head" --arg base "$base" --arg branch "$branch" \
     --arg default "$DEFAULT_BRANCH" --argjson labels "$labels" --argjson repository "$repository" '{
       action: "synchronize", number: 0, repository: $repository,
-      pull_request: {number: 0, title: $title, body: "", draft: false, labels: $labels,
+      pull_request: {number: 0, draft: false, labels: $labels,
         head: {sha: $head, ref: $branch}, base: {sha: $base, ref: $default}}}'
 }
 
@@ -136,8 +152,10 @@ find_act() {
 }
 
 run() {
-  local dir="$1" pr="$2" post="$3"
-  shift 3
+  local dir="$1" pr="$2" post="$3" trust_repo="$4"
+  shift 4
+  [[ "$trust_repo" == "true" ]] ||
+    die "refusing to run repository-controlled workflows without --trust-repo: act executes workflow code on this host without container sandboxing; pass --trust-repo only for trusted repositories in an isolated or disposable environment"
   local slug name sha out act
   slug="$(repo_slug "$dir")"
   name="${slug##*/}"
@@ -156,6 +174,9 @@ run() {
     --var "CI_RUNNER=${RUNNER_LABELS}"
     -P self-hosted=-self-hosted -P ubuntu-latest=-self-hosted -P ubuntu-24.04=-self-hosted -P ubuntu-22.04=-self-hosted
     --env LANG=C.UTF-8
+    --env LC_ALL=C.UTF-8
+    --env GIT_CONFIG_NOSYSTEM=1
+    --env GIT_TERMINAL_PROMPT=0
     # An empty global git config: the caller's signing or credential settings
     # must not change what tests that commit see.
     --env "GIT_CONFIG_GLOBAL=${CACHE_DIR}/gitconfig")
@@ -163,6 +184,23 @@ run() {
   for pair in ${CI_LOCAL_EXTRA_ENV:-}; do args+=(--env "$pair"); done
   # One job at a time: parallel jobs race on act's shared action clones.
   args+=(--concurrent-jobs 1 --action-offline-mode)
+
+  # Run act with a stripped environment allowlist so ambient host credentials
+  # (tokens, cloud keys, SSH agent sockets) are not inherited by workflow code.
+  local act_env=(
+    "PATH=${PATH:-/usr/local/bin:/usr/bin:/bin}"
+    "HOME=${HOME}"
+    "TMPDIR=${TMPDIR:-/tmp}"
+    "LANG=C.UTF-8"
+    "LC_ALL=C.UTF-8"
+    "GIT_CONFIG_GLOBAL=${CACHE_DIR}/gitconfig"
+    "GIT_CONFIG_NOSYSTEM=1"
+    "GIT_TERMINAL_PROMPT=0"
+  )
+  [[ -n "${TERM:-}" ]] && act_env+=("TERM=${TERM}")
+  [[ -n "${USER:-}" ]] && act_env+=("USER=${USER}")
+  [[ -n "${DOCKER_HOST:-}" ]] && act_env+=("DOCKER_HOST=${DOCKER_HOST}")
+  [[ -n "${XDG_CACHE_HOME:-}" ]] && act_env+=("XDG_CACHE_HOME=${XDG_CACHE_HOME}")
 
   {
     echo "repo=${slug}"
@@ -172,7 +210,7 @@ run() {
     echo "started=$(date -u +%FT%TZ)"
   } >"${out}/meta.txt"
   local status=0
-  (cd "$dir" && env -u GITHUB_TOKEN -u GH_TOKEN "$act" "${args[@]}") >"${out}/act.log" 2>&1 || status=$?
+  (cd "$dir" && env -i "${act_env[@]}" "$act" "${args[@]}") >"${out}/act.log" 2>&1 || status=$?
   echo "ended=$(date -u +%FT%TZ)" >>"${out}/meta.txt"
   echo "act_exit=${status}" >>"${out}/meta.txt"
   results "${out}/act.log" >"${out}/results.tsv"
@@ -194,13 +232,14 @@ run() {
 cmd="${1:-}"
 case "$cmd" in
   run | event)
-    dir="${2:?usage: $0 ${cmd} <repo dir> [--pr <number>] [--post] [--label <name>]...}"
+    dir="${2:?usage: $0 ${cmd} <repo dir> [--trust-repo] [--pr <number>] [--post] [--label <name>]...}"
     shift 2
-    pr="" post="false" labels=()
+    pr="" post="false" trust_repo="false" labels=()
     while (($#)); do
       case "$1" in
         --pr) pr="${2:?--pr needs a number}"; shift 2 ;;
         --post) post="true"; shift ;;
+        --trust-repo) trust_repo="true"; shift ;;
         --label) labels+=("${2:?--label needs a name}"); shift 2 ;;
         *) die "unknown option $1" ;;
       esac
@@ -211,12 +250,12 @@ case "$cmd" in
       check_allowed "${slug##*/}"
       event_json "$dir" "$slug" "$pr" "${labels[@]}"
     else
-      run "$dir" "$pr" "$post" "${labels[@]}"
+      run "$dir" "$pr" "$post" "$trust_repo" "${labels[@]}"
     fi
     ;;
   results) results "${2:?usage: $0 results <act log>}" ;;
   *)
-    echo "usage: $0 run|event <repo dir> [--pr <number>] [--post] [--label <name>]... | results <act log>" >&2
+    echo "usage: $0 run <repo dir> --trust-repo [--pr <number>] [--post] [--label <name>]... | event <repo dir> [--pr <number>] [--label <name>]... | results <act log>" >&2
     exit 2
     ;;
 esac

@@ -317,17 +317,20 @@ git -C "$ci_repo" checkout -q -b feature/ci-local
 if command -v jq >/dev/null 2>&1; then
   slug_json="$(bash "${SKILL}/scripts/ci-local.sh" event "$ci_repo")"
   [[ "$(jq -r .repository.full_name <<<"$slug_json")" == "acme/shop" ]] && ok "ci-local parses ssh:// remotes into owner/repository" || bad "ci-local SSH slug"
+  [[ "$(jq -r '(.pull_request | has("title") or has("body"))' <<<"$slug_json")" == "false" ]] && ok "ci-local event payload omits PR title and body" || bad "ci-local event leaked title or body"
 else
   skipped "ci-local SSH slug (needs jq to build and inspect the event payload)"
 fi
-echo "untracked" >"$ci_repo/untracked-source.txt"
 out="$(bash "${SKILL}/scripts/ci-local.sh" run "$ci_repo" 2>&1)"; rc=$?
+[[ "$rc" != 0 ]] && grep -q -- "--trust-repo" <<<"$out" && ok "ci-local refuses workflow execution without --trust-repo" || bad "ci-local ran without --trust-repo"
+echo "untracked" >"$ci_repo/untracked-source.txt"
+out="$(bash "${SKILL}/scripts/ci-local.sh" run "$ci_repo" --trust-repo 2>&1)"; rc=$?
 [[ "$rc" != 0 ]] && grep -q "tracked or untracked changes" <<<"$out" && ok "ci-local refuses untracked source before workflow execution" || bad "ci-local missed untracked files"
 rm "$ci_repo/untracked-source.txt"
 printf '\n.github/workflows/hidden.yml\n' >>"$ci_repo/.gitignore"
 git -C "$ci_repo" add .gitignore && git -C "$ci_repo" -c user.email=t@example.com -c user.name=T commit -q -m "chore: ignore generated workflow"
 mkdir -p "$ci_repo/.github/workflows"; echo 'name: hidden' >"$ci_repo/.github/workflows/hidden.yml"
-out="$(bash "${SKILL}/scripts/ci-local.sh" run "$ci_repo" 2>&1)"; rc=$?
+out="$(bash "${SKILL}/scripts/ci-local.sh" run "$ci_repo" --trust-repo 2>&1)"; rc=$?
 [[ "$rc" != 0 ]] && grep -q "ignored workflow file" <<<"$out" && ok "ci-local refuses ignored workflow injection" || bad "ci-local missed ignored workflows"
 rm -rf "$ci_repo"
 

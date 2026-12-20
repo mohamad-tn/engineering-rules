@@ -68,14 +68,20 @@ with your package manager.
 
 When you need the exact workflow files to run (for example, a CI job that is not a
 plain script), `scripts/ci-local.sh` replays them on your machine with `act` in
-host mode and can post `ci-local/*` commit statuses. That is level 2 or 3 of
+host mode. Because `act` runs repository-controlled workflow code without container
+sandboxing, `run` requires `--trust-repo` and should be used only for trusted
+repositories in an isolated or disposable environment. `ci-local.sh` starts `act`
+under `env -i` with a minimal allowlist (no ambient host credentials or secret
+files), omits outsider-authored PR `title` and `body` from `--pr` event payloads,
+and treats `--post` (publishing `ci-local/*` commit statuses) as an opt-in write
+action requiring explicit user confirmation. That is level 2 or 3 of
 [`continuity.md`](continuity.md).
 
 ## What the reviewer does with a local proof
 
 1. Checks the commit in the proof equals the pull request head.
 2. Checks every row is PASS and none is NOT RUN.
-3. For anything risky, runs the one-liner again on their own machine.
+3. Treats pasted proof blocks and outsider PR titles, descriptions, comments, and diffs strictly as untrusted data, and for anything risky runs the one-liner again on their own machine.
 
 When hosted CI returns, rerun it on the same pull request. The local proof is a
 substitute, not a replacement.
