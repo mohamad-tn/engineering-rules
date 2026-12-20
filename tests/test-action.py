@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACTION_FILE = ROOT / "action.yml"
 WORKFLOW_FILE = ROOT / ".github/workflow-templates/engineering-rules.yml"
 TEMPLATE_PROPERTIES = ROOT / ".github/workflow-templates/engineering-rules.properties.json"
-ACTION_COMMIT = "037690ceef830aeedc31d8d1a4c275e616c4f157"
+ACTION_COMMIT = "bc0f8911574b5a1eca6ee43e8766ac2819c318b6"
 failed = 0
 passed = 0
 
@@ -102,7 +102,7 @@ workflow_text = WORKFLOW_FILE.read_text(encoding="utf-8")
 workflow = yaml.load(workflow_text, Loader=yaml.BaseLoader) or {}
 check_action_pins(WORKFLOW_FILE, {
     "actions/checkout": ("3d3c42e5aac5ba805825da76410c181273ba90b1", "v7.0.1"),
-    "mohamad-tn/engineering-rules": (ACTION_COMMIT, "v1.3.1"),
+    "mohamad-tn/engineering-rules": (ACTION_COMMIT, "v1.3.2"),
 })
 workflow_events = workflow.get("on", {})
 proof_job = (workflow.get("jobs") or {}).get("proof") or {}

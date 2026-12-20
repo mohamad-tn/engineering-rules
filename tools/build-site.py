@@ -40,7 +40,7 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
 
 # Recommended: exact skills CLI version and full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@037690ceef830aeedc31d8d1a4c275e616c4f157 --skill engineering-rules --yes""",
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@bc0f8911574b5a1eca6ee43e8766ac2819c318b6 --skill engineering-rules --yes""",
   preview_note="Preview the automatic stack/profile choice and planned files (writes nothing):", apply_note="After reviewing the plan, apply it:",
   problem_h="The problem", problem_p="Writing code has never been faster. Reviewing it has not. These failures slip through:",
   problems=[("Committed secrets", "A .env file or key in git history turns rotation into an incident."),
@@ -119,7 +119,7 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
 npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 
 # Recommended: exact skills CLI version and full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@037690ceef830aeedc31d8d1a4c275e616c4f157 --skill engineering-rules-ar --yes""",
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@bc0f8911574b5a1eca6ee43e8766ac2819c318b6 --skill engineering-rules-ar --yes""",
   preview_note="اعرض معاينة لاختيار التقنية والنمط والملفات دون كتابة:", apply_note="بعد مراجعة الخطة، طبّقها:",
   problem_h="المشكلة", problem_p="كتابة الكود لم تكن يومًا أسرع، لكن مراجعته لم تتسارع. وهذه الأخطاء تمر:",
   problems=[("أسرار مرفوعة", "ملف .env أو مفتاح في تاريخ Git يحوّل تغيير المفتاح إلى حادثة."),
@@ -294,7 +294,7 @@ def page(lang):
 <h2>{e(t['quick_h'])}</h2><p>{e(t['quick_p'])}</p><pre><code>{e(t['quick_code'])}</code></pre>
 <h2>{e(t['install_label'])}</h2>
 <pre><code>git clone {REPO}.git engineering-rules
-git -C engineering-rules checkout 037690ceef830aeedc31d8d1a4c275e616c4f157
+git -C engineering-rules checkout bc0f8911574b5a1eca6ee43e8766ac2819c318b6
 # Run from a parent directory with an existing Git checkout named my-project.
 {e(t['preview_note'])}
 {e(install)}

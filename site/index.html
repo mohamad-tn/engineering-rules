@@ -72,7 +72,7 @@ bash .github/scripts/doctor.sh
 bash .github/scripts/local-proof.sh</code></pre>
 <h2>Quick start for an existing Git repository</h2>
 <pre><code>git clone https://github.com/mohamad-tn/engineering-rules.git engineering-rules
-git -C engineering-rules checkout 037690ceef830aeedc31d8d1a4c275e616c4f157
+git -C engineering-rules checkout bc0f8911574b5a1eca6ee43e8766ac2819c318b6
 # Run from a parent directory with an existing Git checkout named my-project.
 Preview the automatic stack/profile choice and planned files (writes nothing):
 bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project --profile auto
@@ -87,7 +87,7 @@ npx skills add mohamad-tn/engineering-rules --skill engineering-rules
 npx skills add mohamad-tn/engineering-rules --skill engineering-rules-ar
 
 # Recommended: exact skills CLI version and full source commit SHA
-npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@037690ceef830aeedc31d8d1a4c275e616c4f157 --skill engineering-rules --yes</code></pre>
+npx --yes skills@1.11.0 add mohamad-tn/engineering-rules@bc0f8911574b5a1eca6ee43e8766ac2819c318b6 --skill engineering-rules --yes</code></pre>
 <h2>The problem</h2><p>Writing code has never been faster. Reviewing it has not. These failures slip through:</p><div class="grid"><div class="card"><h3>Committed secrets</h3><p>A .env file or key in git history turns rotation into an incident.</p></div><div class="card"><h3>Configuration in code</h3><p>Currency, time zones and hosts typed into code need a release for every new market.</p></div><div class="card"><h3>Giant pull requests</h3><p>1,300 changed lines are not reviewed; bugs ride along.</p></div><div class="card"><h3>Docs that lie</h3><p>Code changes, documentation and changelog do not.</p></div><div class="card"><h3>Unreproducible builds</h3><p>No lockfile, beta dependencies, builds that differ between machines.</p></div><div class="card"><h3>Green that means nothing</h3><p>Skipped tests and gates that quietly did not run.</p></div></div>
 <h2>How it works</h2><div class="grid"><div class="card"><h3><span class="n">1</span>Install</h3><p>Detects your stack, offers solo/startup/enterprise presets or --profile auto, previews file operations, and writes only with --yes.</p><pre><code>bash engineering-rules/skills/engineering-rules/scripts/install.sh --target ./my-project --profile auto</code></pre></div><div class="card"><h3><span class="n">2</span>Work in small tasks</h3><p>About one pull request per task, around 400 changed lines.</p></div><div class="card"><h3><span class="n">3</span>Prove it</h3><p>Runs configured checks and prints a proof block with a top-level compliance score; missing or skipped checks are non-passing. An optional local SVG README badge needs no service.</p><pre><code>bash .github/scripts/local-proof.sh</code></pre></div><div class="card"><h3><span class="n">4</span>A human merges</h3><p>Assistants never merge. A gate that did not run is never a pass.</p></div></div>
 <h2>See it work</h2><p>The same feature, first as a fast pull request, then done to the rules. This is the real output of the included demo.</p>
