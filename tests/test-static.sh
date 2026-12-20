@@ -222,6 +222,7 @@ if grep -qE 'gh auth token|--secret GITHUB_TOKEN' skills/engineering-rules/scrip
 grep -Fq -- '--secret-file /dev/null' skills/engineering-rules/scripts/ci-local.sh && ok "ci-local disables act's default secrets file" || bad "ci-local default secret file is not disabled"
 grep -Fq -- '--trust-repo' skills/engineering-rules/scripts/ci-local.sh && ok "ci-local requires explicit --trust-repo acknowledgement" || bad "ci-local missing --trust-repo trust gate"
 grep -Fq -- 'env -i' skills/engineering-rules/scripts/ci-local.sh && ok "ci-local runs act with stripped env -i allowlist" || bad "ci-local does not strip host environment with env -i"
+# shellcheck disable=SC2016  # Deliberately match literal jq variable syntax in ci-local.sh.
 if grep -Fq -- 'pull_request: $pr' skills/engineering-rules/scripts/ci-local.sh; then bad "ci-local passes raw outsider PR payload to act"; else ok "ci-local strips outsider PR title/body from event payload"; fi
 
 echo "== hygiene"
