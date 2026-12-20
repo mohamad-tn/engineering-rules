@@ -29,7 +29,7 @@
 
 ## Optional
 
-- [Optional Code Atlas boundary checks](skills/engineering-rules/references/code-atlas-boundaries.md): pinned v1.8.0 workflow, configuration, permissions and PR-comment behavior
+- [Optional Code Atlas boundary checks](skills/engineering-rules/references/code-atlas-boundaries.md): optional independent companion guidance, configuration, permissions and PR-comment behavior (no bundled workflow template)
 - [Optional companion: Code Atlas](https://github.com/mohamad-tn/code-atlas): independent, no hard dependency; see the README for a full-SHA-pinned skill install
 - [Arabic edition](README.ar.md)
 - [Arabic roadmap](ROADMAP.ar.md)

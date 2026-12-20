@@ -84,5 +84,5 @@ from an untrusted fork like any other untrusted code in CI: the provided workflo
 ## Delivery continuity
 
 When hosted CI is unavailable there are four levels: hosted, self-hosted runner, replaying the workflow
-files locally with `act`, and fully offline. The gates and the review never relax; assistants still never merge.
+files locally with `act` (`ci-local.sh run --trust-repo` on trusted repositories in an isolated environment), and fully offline. The gates and the review never relax; assistants still never merge.
 Details: [`continuity.md`](../skills/engineering-rules/references/continuity.md).

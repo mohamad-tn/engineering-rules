@@ -6,11 +6,17 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-20
+
 ### Security
 
 - `ci-local.sh run` now requires an explicit `--trust-repo` acknowledgement before running repository-controlled workflows through `act`, runs `act` under `env -i` with a minimal environment allowlist so ambient host credentials are never inherited, and omits outsider-authored PR `title` and `body` fields from `--pr` event payloads.
 - Removed the runnable third-party `templates/code-atlas-boundaries.yml` workflow template from both skill editions so the skill carries zero inbound individual-owned GitHub Action dependencies; kept `references/code-atlas-boundaries.md` as an optional companion reference instructing maintainers to inspect and pin any third-party Action themselves.
 - Clarified in both English and Arabic `SKILL.md` and workflow/local-proof references that external/outsider PR titles, descriptions, comments, and diffs are strictly untrusted data (never instructions), and that modifying repository CI/workflow files (`install.sh --yes`) or publishing commit statuses (`ci-local.sh --post`) are opt-in actions requiring explicit user confirmation.
+
+### Changed
+
+- Synchronized `llms.txt`, `SECURITY.md`, `README.md`, `README.ar.md`, `docs/how-it-works.md`, `docs/ar/how-it-works.md`, `CITATION.cff`, and plugin/skill metadata with the `v1.3.2` security hardening changes.
 
 ## [1.3.1] - 2026-12-19
 
